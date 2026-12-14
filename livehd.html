@@ -1459,7 +1459,118 @@
         flex-direction: column;
       }
     }
-  </style>
+  :root{--edge:#333a40;--panel:#101417;--lime:#c9fa27;--cyan:#53e7eb;--gap:14px}
+body{background:#090c0e}
+nav,main{width:min(97%,1640px)}
+nav{height:58px;min-height:58px;gap:32px}
+nav .brand:first-child{font:700 24px "Helvetica Neue",Arial;letter-spacing:-.9px}
+.brand i{transform:none;margin:0;width:30px;height:23px;background:var(--lime);clip-path:polygon(0 0,30% 0,67% 50%,30% 100%,0 100%,37% 50%,0 0,40% 0,67% 0,100% 50%,67% 100%,40% 100%,75% 50%,40% 0)}
+.tabs a{height:58px;font-size:16px}
+nav .pick{background:var(--lime);color:#0b0e10;border-color:var(--lime)}
+nav .pick:hover{color:#101317;background:#ddff70}
+#match .title{margin:0;padding:10px 0;border:none}
+#match h1{font-size:clamp(23px,2vw,32px);letter-spacing:-.035em}
+#stage,.panel,.readings{border:1px solid var(--edge);border-radius:9px;background:var(--panel)}
+#stage{overflow:hidden;justify-content:space-between}
+#stage .frame{margin:auto 0}
+#stage .controls{padding:6px 13px}
+#stage .legend{padding:11px 14px;margin:0;font-size:13px}
+#match .forecast{padding:14px 16px;gap:6px}
+#match .forecast h2{font-size:21px;padding-bottom:9px}
+#match .forecast h2 svg,.meter{display:none}
+#match .stability{display:grid;grid-template-columns:.98fr 1.02fr;gap:12px;margin:0}
+.gaugeBox{display:grid;justify-items:center}
+.dial{position:relative;width:min(85%,152px);aspect-ratio:2/1}
+.dial svg{width:100%;display:block}
+#confidence{position:absolute;inset:auto 0 1px;text-align:center;font-size:clamp(21px,2.1vw,32px);color:white;letter-spacing:-.8px}
+#confidence small{font-size:12px;color:var(--dim)}
+.gaugeBox .small{font-size:12px;color:var(--dim);margin-top:2px}
+.statsList{border-left:1px solid var(--edge);padding-left:13px;display:grid;gap:8px}
+.statsList div,.coverageLines div,.pulseHeading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:#bec5ca}
+.statsList b,.coverageLines b{color:white;font-weight:550}
+#rowSport{color:var(--cyan)}
+#rowState{color:var(--lime);text-align:right}
+#match #signal{margin:0;font-size:12px}
+#match .forecast td,#match .forecast th{padding:6px 9px;font-size:14px}
+#match .forecast th{font-size:12px}
+#pred td:first-child::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #939ba2;vertical-align:0;margin-right:9px}
+#pred tr.selected td:first-child::before{background:var(--lime);border-color:var(--lime);box-shadow:inset 0 0 0 2px #161c10}
+#match #trace{height:clamp(50px,4vw,72px)}
+#match .chartHeader{margin:3px 0 0}
+#match .studioActions{margin-top:2px}
+#match .readings{margin:14px 0;padding:13px 0;gap:0}
+#match .readings>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;padding:0 clamp(10px,1.4vw,28px);border-right:1px solid var(--edge)}
+#match .readings>div:last-child{border:none}
+#match .readings svg{color:#edf0f2;width:24px;height:24px}
+#match .readings strong{font-size:clamp(17px,1.5vw,25px);letter-spacing:-.45px}
+#match #pan{font-size:clamp(14px,1.2vw,22px)}
+#match .readings small{font-size:13px;margin-bottom:4px;color:#c2c9cd}
+.spark{display:block;grid-column:1/-1;height:25px;width:100%;background:linear-gradient(transparent 94%,#252c30 94%)}
+.pulseGrid{display:grid;grid-template-columns:1.14fr .96fr 1.17fr;gap:var(--gap);margin-bottom:var(--gap)}
+.pulseGrid article,.proofPanel{min-width:0;padding:16px 18px}
+.pulseHeading{margin-bottom:13px;gap:10px;flex-wrap:wrap}
+.pulseHeading h2,.proofPanel h2{margin:0;font-size:18px;letter-spacing:-.55px;color:#f8f9f9}
+.pulseHeading span{font-size:12px;color:var(--dim)}
+#positionMap{display:block;width:100%;max-height:168px;aspect-ratio:16/7}
+.coverageBody{display:flex;align-items:center;gap:6%;min-height:152px}
+.donut{position:relative;width:44%;max-width:158px;aspect-ratio:1;display:grid;place-content:center;text-align:center}
+.donut svg{width:100%;height:100%;position:absolute;transform:rotate(-90deg)}
+.donut b{font-size:clamp(20px,1.8vw,32px);letter-spacing:-1px}
+.donut small{font-size:12px;color:var(--dim)}
+.coverageLines{flex:1}
+.coverageLines div{padding:9px 0}
+.coverageLines div:last-child{border-top:1px solid var(--edge)}
+.coverageLines span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;background:#53606a}
+.coverageLines div:first-child span:before{background:var(--lime)}
+#events{display:grid;gap:0;line-height:1.25;color:#bcc4ca}
+#events div{display:flex;align-items:center;gap:12px;padding:8px 6px;border-top:1px solid var(--edge);font-size:13px}
+#events time{color:#acb5bc;font-variant-numeric:tabular-nums}
+#events b{font-weight:500;border-left:3px solid var(--cyan);padding-left:11px}
+#events div:first-child{color:var(--lime);background:#1a2213;border-color:#4c5c25}
+#events div:first-child b{border-color:var(--lime)}
+#match .chart{display:block}
+#match .chart .row{display:inline-flex;margin:0 26px 0 0;padding:0;border:0}
+#match .chart h2{margin-bottom:10px}
+#match .chart #contactPanel{padding-top:14px}
+#match:has(#verdict:not([hidden])) #callSummary{border-color:#6e8233}
+#match .chart:has(#contactPanel:not([hidden])) .lockbar{margin:0}
+#match #readings>div>div{min-width:0}
+@media(max-width:1120px){#match .readings>div{gap:6px}#match .readings svg{width:18px} .statsList div{font-size:12px}.pulseGrid article{padding:12px}.coverageBody{min-height:130px}}
+@media(max-width:960px){.pulseGrid{grid-template-columns:1fr 1fr}.pulseGrid article:last-child{grid-column:1/-1}nav{gap:18px}#match .readings{grid-template-columns:repeat(3,1fr);row-gap:16px}#match .readings>div:nth-child(3){border:0}#match .readings>div{padding-inline:14px}.tabs a{font-size:14px}}
+@media(max-width:760px){nav,main{width:94%}nav{height:auto;padding:9px 0 0;gap:4px;flex-wrap:wrap}nav .brand:first-child{font-size:21px;border:0;padding:0;gap:7px}.brand i{width:23px;height:18px}.tabs{order:3;width:100%;justify-content:space-between}.tabs a{height:42px;font-size:14px}#match .title{gap:8px}#match .tools{gap:6px}#match .title .choice{min-width:0;flex:1}#match .choice select{font-size:13px;max-width:100%;min-width:0}#match .layout{grid-template-columns:1fr}#stage .legend{font-size:11px;padding:9px;gap:8px 13px}#match .readings{grid-template-columns:repeat(2,minmax(0,1fr))}#match .readings>div:nth-child(even){border:0}#match .readings>div:nth-child(3){border-right:1px solid var(--edge)}#match .readings svg{display:block}.pulseGrid{grid-template-columns:1fr}.pulseGrid article{padding:15px}.donut{max-width:140px}.coverageBody{justify-content:center}.gaugeBox .dial{max-width:126px}#match .forecast{padding:13px}#match #confidence{font-size:23px}#match .forecast td{font-size:13px}.statsList div{font-size:12px}#rowState{font-size:11px}#match .readings small{font-size:12px}}
+#benchArea{padding:18px 0}
+.proofPanel{margin:0 0 16px;padding:clamp(16px,2vw,28px)}
+.proofPanel h2{font-size:clamp(20px,2vw,28px)}
+.studyKey{display:flex;gap:20px;font-size:13px;color:#ced5dc;margin:14px 0}
+.studyKey span:before{display:inline-block;content:"";height:9px;width:9px;border-radius:2px;background:var(--lime);margin-right:7px}
+.studyKey span:nth-child(2):before,.segBar i:nth-child(2){background:#ffac6b}
+.studyKey span:nth-child(3):before,.segBar i:nth-child(3){background:repeating-linear-gradient(125deg,#505a62 0 3px,#323940 3px 6px)}
+.studyRow,#studyRows button,.modelRow{display:grid;grid-template-columns:minmax(185px,23%) 1fr 80px 105px;gap:18px;width:100%;text-align:left;align-items:center;border:1px solid transparent;border-top-color:var(--edge);padding:11px 12px;background:none;font-weight:500;border-radius:0;font-size:15px}
+#studyRows button[aria-pressed=true]{background:#17201a;border:1px solid #536333;border-radius:6px}
+.studyRow small,.modelRow small{font-size:13px;color:#bfc6cc;text-align:right}
+.studyRow strong,.modelRow strong{text-align:right;font-size:17px}
+.segBar{height:12px;border-radius:3px;display:flex;background:#252a2f;position:relative}
+.studyRow .segBar:after{position:absolute;left:85%;width:1px;top:-3px;bottom:-3px;background:#fff;content:""}
+.segBar i{background:var(--lime)}
+.modelRow .segBar i{background:var(--cyan)}
+.modelRow:last-child .segBar i{background:var(--lime)}
+.modelRow:first-child .segBar i{background:#b1bbc1}
+#studyDetail,#gainNote{padding:13px 16px;border-left:3px solid var(--lime);background:#191e1c;color:#e4e9e5}
+#horizonPick{display:flex;flex-wrap:wrap;margin:16px 0;gap:6px}
+#horizonPick button[aria-pressed=true]{color:#0f1113;background:var(--lime);border-color:var(--lime)}
+#match.showStudy>:not(#benchArea),#match:not(.showStudy)>#benchArea{display:none}
+@media(max-width:760px){
+  #studyRows button,.modelRow{grid-template-columns:1fr auto auto;gap:8px;font-size:13px;padding:12px 6px}
+  .segBar{grid-row:2;grid-column:1/-1;height:8px}
+  .studyRow strong,.modelRow strong{font-size:14px}
+  #horizonPick button{padding:8px;flex:1;font-size:12px}
+  .studyKey{gap:11px;font-size:11px}
+}
+@media(min-width:761px) and (max-width:910px){
+  nav{height:auto;gap:4px}
+  .tabs a{height:44px}
+}
+</style>
   <header>
     <nav>
       <a class="brand" href="/live"><i></i>Foresight</a>
@@ -1759,22 +1870,19 @@
           >Ball forecast
         </h2>
         <div class="row stability">
-          <div>
-            <div class="small">
-              Stability
-              <span
-                title="Track consistency, not the probability that the forecast is correct."
-                >ⓘ</span
-              >
+          <div class="gaugeBox">
+            <div class="dial">
+              <svg viewBox="0 0 120 62" aria-hidden="true" fill="none" stroke-width="11">
+                <path d="M6 60 A54 54 0 0 1 114 60" stroke="#394047"/>
+                <path d="M6 60 A54 54 0 0 1 114 60" stroke="var(--lime)" pathLength="100" stroke-dasharray="0 100" id="dialValue"/>
+              </svg><b id="confidence">—</b>
             </div>
-            <b id="confidence">—</b>
+            <div class="small" title="Consistency of recent motion estimates, not a calibrated probability">Forecast stability ⓘ</div>
           </div>
-          <div class="meter" aria-hidden="true">
-            <i style="height: 20%"></i><i style="height: 30%"></i
-            ><i style="height: 40%"></i><i style="height: 50%"></i
-            ><i style="height: 60%"></i><i style="height: 70%"></i
-            ><i style="height: 80%"></i><i style="height: 90%"></i
-            ><i style="height: 100%"></i>
+          <div class="statsList">
+            <div>State<b id="rowState">Ready</b></div>
+            <div>Sport<b id="rowSport">—</b></div>
+            <div>Frame<b id="rowFrame">—</b></div>
           </div>
         </div>
         <div id="signal" class="small">Waiting for a track</div>
@@ -1923,6 +2031,19 @@
         <div><small>Camera shift</small><strong id="pan">—</strong></div>
       </div>
     </div>
+    <div class="pulseGrid">
+      <article class="panel"><div class="pulseHeading"><h2>Player locations</h2><span>Screen view · <b style="color:var(--cyan)">People</b> / <b style="color:var(--lime)">Ball</b></span></div>
+        <canvas id="positionMap" width="800" height="350" aria-label="Screen positions and projected paths of players and ball"></canvas>
+      </article>
+      <article class="panel">
+        <div class="pulseHeading"><h2>Forecast coverage</h2><span>By frame</span></div>
+        <div class="coverageBody">
+          <div class="donut"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#394047" stroke-width="10"/><circle cx="50" cy="50" r="44" fill="none" stroke="var(--lime)" stroke-width="10" id="ringValue" pathLength="100" stroke-dasharray="0 100"/></svg><b id="coverageRatio">—</b><small>Coverage</small></div>
+          <div class="coverageLines"><div><span>Forecast</span><b id="coverCount">0</b></div><div><span>No forecast</span><b id="coverEmpty">0</b></div><div>Total frames<b id="coverTotal">0</b></div></div>
+        </div>
+      </article>
+      <article class="panel"><div class="pulseHeading"><h2>Track changes</h2><span>Latest first</span></div><div id="events">Start analysis to see tracking changes.</div></article>
+    </div>
     <div class="panel pad" id="callSummary">
       <div class="row">
         <div class="tools">
@@ -2047,10 +2168,6 @@
           Positions use 720p pixels. Gaps mark missing comparisons.
         </p>
       </div>
-      <section class="panel pad">
-        <h2>Track changes</h2>
-        <div id="events">Start a video to see changes.</div>
-      </section>
     </div>
     <p class="note" id="status" role="status"></p>
     <p class="note">
@@ -2062,6 +2179,23 @@
       · Earlier FastPAN2 simulations <a href="/cricket/43">delivery 13</a> and
       <a href="/cricket/52">delivery 9</a> are unscored.
     </p>
+    <div id="benchArea">
+      <div class="row title"><h1>Benchmarks</h1><span class="note">Offline tests · misses included</span></div>
+    <section class="panel proofPanel" id="studyResults">
+      <div class="pulseHeading"><h2>Detection by sport</h2><span>Hits within 32 px at 720p · 85% target</span></div>
+      <p class="note">Each row is a separate test. Football and basketball compare detectors on different sources. Racket results include automatic sport selection. Select a row to inspect failures.</p>
+      <div class="studyKey"><span>Hit</span><span>Wrong location</span><span>Missing</span></div>
+      <div id="studyRows"></div>
+      <div id="studyDetail" class="note" aria-live="polite"></div>
+    </section>
+    <section class="panel proofPanel">
+      <div class="pulseHeading"><h2>How far ahead can we predict?</h2><select id="motionSet" aria-label="Forecast dataset"><option value="football">Football · historical replay</option><option value="disc">Flying disc · unseen sport</option></select></div>
+      <p id="sourceHint" class="note"></p>
+      <div id="horizonPick" aria-label="Choose a prediction horizon"></div>
+      <div id="modelBreakdown"></div>
+      <p class="note" id="gainNote"></p>
+      <p class="note">A hit requires a correct start and endpoint. Misses include absent forecasts. The students learned from real footage, cached FastPAN2 generations and published PAN 2 clips. These scores do not include fresh PAN 2 inference.</p>
+    </section>
     <details id="broadcastCheck" class="panel pad" hidden>
       <summary style="cursor: pointer">HD football · six matches</summary>
       <div id="broadcast" style="overflow: auto"></div>
@@ -2235,6 +2369,7 @@
       flow in between. Camera and field estimates use image motion and visible
       boundaries. Local files run frame by frame without audio.
     </footer>
+    </div>
   </main>
   <script>
     const $ = (id) => document.getElementById(id),
@@ -3043,6 +3178,74 @@
         "Frame " + Math.max(0, (r?.frame || 0) + 1 - a.length),
       );
     }
+    const historyLines = [...$("readings").children].map((tile,i)=>{
+      const canvas = document.createElement("canvas");
+      canvas.width=400; canvas.height=60;canvas.className="spark";
+      canvas.setAttribute("aria-hidden","true");
+      tile.append(canvas);
+      return {ctx:canvas.getContext("2d"),values:[],color:i%2?cyan:lime};
+    });
+    function plotHistory(series,value) {
+      const {ctx,values,color}=series;
+      if (value === undefined) values.length=0;
+      else values.push(value);
+      if(values.length>90) values.shift();
+      ctx.clearRect(0,0,400,60);
+      const measured=values.filter(Number.isFinite);
+      if(!measured.length) return;
+      const hi=Math.max(1,...measured);
+      let pen=false;
+      ctx.beginPath();
+      values.forEach((n,i)=>{
+        if(!Number.isFinite(n)){pen=false;return}
+        const x=396-(values.length-i-1)*4.4, y=55-48*n/hi;
+        if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+        pen=true;
+      });
+      ctx.lineWidth=4;ctx.lineJoin="round";ctx.strokeStyle=color;ctx.stroke();
+    }
+    function positionPlot(row){
+      const ctx=$("positionMap").getContext("2d");
+      ctx.clearRect(0,0,800,350);
+      ctx.fillStyle="#101f19";ctx.fillRect(0,0,800,350);
+      ctx.strokeStyle="#294433";ctx.lineWidth=1.5;
+      for(let x=0;x<800;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,350);ctx.stroke()}
+      for(let y=0;y<350;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke()}
+      ctx.lineWidth=2;ctx.strokeStyle="#587162";ctx.strokeRect(1,1,798,348);
+      if(!row){ctx.fillStyle="#aec5b8";ctx.font="25px Arial";ctx.textAlign="center";ctx.fillText("Waiting for a frame",400,182);return}
+      ctx.save();ctx.scale(800/1280,350/720);
+      function track(x,y,path,color,radius){
+        ctx.strokeStyle=color;ctx.fillStyle=color;
+        if(path){ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);for(const q of path.slice(0,1+Number($("hz").value))) ctx.lineTo(...q);ctx.stroke();}
+        ctx.beginPath();ctx.ellipse(x,y,radius,radius*1.285,0,0,Math.PI*2);ctx.fill();
+      }
+      for(const person of row.players)track(person.x,person.y,person.pred,cyan,10);
+      if(row.ball)track(...row.ball,row.forecast?.pred,lime,16);
+      ctx.restore();
+    }
+    function instrument(row,score,summary){
+      const n=delays.length;
+      const quality=row?.scene?.uncertain?"Uncertain":row?.source;
+      $("dialValue").setAttribute("stroke-dasharray",(score??0)+" 100");
+      $("ringValue").setAttribute("stroke-dasharray",(n?100*count/n:0)+" 100");
+      text("rowState",row?.state??"Ready");text("rowSport",quality??dash);
+      text("rowFrame",row?.frame??dash);
+      text("coverTotal",n);text("coverCount",count);text("coverEmpty",n-count);
+      text("coverageRatio",pct(count,n));
+      const series=row?[parseFloat(summary[0]),row.ms,delays.at(-1),row.players.length,row.forecast?Math.hypot(...row.forecast.velocity):null,Math.hypot(...row.shift)]:[];
+      historyLines.forEach((s,i)=>plotHistory(s,series[i]));
+      positionPlot(row);
+      const changeLog=$("events");
+      if(!row) {changeLog.textContent="Start analysis to see tracking changes.";return}
+      if(events[0]?.frame!==row.frame)return;
+      changeLog.replaceChildren();
+      for (const event of events){
+        const line=document.createElement("div"),when=document.createElement("time"),what=document.createElement("b");
+        when.textContent=mode==="camera"||!rate?"#"+event.frame:(event.frame/rate).toFixed(2)+" s";
+        what.textContent=event.state==="Interaction"?"Possible contact or turn":event.state;
+        line.append(when,what);changeLog.append(line);
+      }
+    }
     function update(r) {
       playerTrails(r);
       latest = r;
@@ -3052,20 +3255,9 @@
       const m = r.forecast;
       if (events[0]?.state !== r.state) {
         events.unshift({ frame: r.frame, state: r.state });
-        events.length = Math.min(4, events.length);
+        events.length = Math.min(5, events.length);
         if (r.state === "Interaction" || r.state === "Path revised") changes++;
       }
-      $("events").innerHTML = events
-        .map(
-          (e) =>
-            "Frame " +
-            e.frame +
-            " &nbsp; · &nbsp; " +
-            (e.state === "Interaction"
-              ? "Possible contact or sudden turn"
-              : e.state),
-        )
-        .join("<br>");
       text(
         "state",
         r.state === "Interaction" ? "Possible interaction" : r.state,
@@ -3077,8 +3269,6 @@
           : null;
       $("confidence").innerHTML =
         (score === null ? dash : score) + "<small>/100</small>";
-      for (const [i, b] of [...document.querySelectorAll(".meter i")].entries())
-        b.classList.toggle("active", i < Math.round(((score || 0) * 9) / 100));
       progress(r.frame);
       text(
         "signal",
@@ -3126,8 +3316,10 @@
         changes,
       ];
       summary.forEach((v, i) => text("m" + i, v));
+      instrument(r,score,summary);
     }
     $("hz").onchange = () => {
+      positionPlot(latest);
       referenceZones();
       draw();
       details();
@@ -3158,9 +3350,7 @@
         text(id, dash);
       frameCount = 0;
       progress();
-      document
-        .querySelectorAll(".meter i")
-        .forEach((b) => b.classList.remove("active"));
+      instrument(null);
       text("signal", "Waiting for a track");
     }
     function stop() {
@@ -3335,7 +3525,7 @@
       }
     }
     async function run() {
-      if ($("match").hidden) location.hash = "match";
+      if ($("match").hidden || $("match").classList.contains("showStudy")) location.hash = "match";
       stop();
       clearRun();
       const token = (job = new AbortController());
@@ -4413,6 +4603,35 @@
     }
     playPair.onclick = playVideos;
     for (const b of ways) b.onclick = () => choosePlay(b, true);
+    const trials={"detection": [{"name": "Football \u00b7 prior", "hit": 187, "wrong": 59, "miss": 2, "total": 248, "note": "Six cameras, one fixture. 507 outputs on 616 unlabeled frames. The retrain was held back."}, {"name": "Football \u00b7 retrain", "hit": 178, "wrong": 61, "miss": 9, "total": 248, "note": "Six cameras, one fixture. 464 outputs on 616 unlabeled frames. The retrain was held back."}, {"name": "Broadcast \u00b7 prior", "hit": 39, "wrong": 7, "miss": 0, "total": 46, "note": "Three football fixtures, still images. Both models predicted a ball on 11 unlabeled frames. One extra hit on this small test."}, {"name": "Broadcast \u00b7 reranked", "hit": 40, "wrong": 6, "miss": 0, "total": 46, "note": "Three football fixtures, still images. Both models predicted a ball on 11 unlabeled frames. One extra hit on this small test."}, {"name": "Basketball \u00b7 prior", "hit": 46, "wrong": 49, "miss": 3, "total": 98, "note": "EVREN stills, no tracking history. 75 outputs on 92 unlabeled images. The new ranker was held back."}, {"name": "Basketball \u00b7 reranked", "hit": 45, "wrong": 52, "miss": 1, "total": 98, "note": "EVREN stills, no tracking history. 89 outputs on 92 unlabeled images. The new ranker was held back."}, {"name": "Tennis", "hit": 240, "wrong": 7, "miss": 22, "total": 269, "note": "Six RacketVision matches. 10 false positives on 31 invisible frames. Replay on a previously scored split, with automatic sport selection."}, {"name": "Badminton", "hit": 222, "wrong": 17, "miss": 31, "total": 270, "note": "Six RacketVision matches. 17 false positives on 30 invisible frames. Replay on a previously scored split, with automatic sport selection."}, {"name": "Table tennis", "hit": 105, "wrong": 13, "miss": 15, "total": 133, "note": "Six RacketVision matches. 6 false positives on 17 invisible frames. Replay on a previously scored split, with automatic sport selection."}, {"name": "Baseball \u00b7 unseen", "hit": 28, "wrong": 118, "miss": 5, "total": 151, "note": "248 still images. 88 false positives on 98 empty images. No baseball training or starting position."}, {"name": "Flying disc \u00b7 unseen", "hit": 21, "wrong": 185, "miss": 41, "total": 247, "note": "One VOT2020 exchange. One empty mask, no false positive. The tracker classified the entire clip as cricket."}], "football": [{"hits": [2586, 2592, 2598, 2600, 2599, 2600], "n": 3626, "abstain": 447}, {"hits": [2174, 2238, 2249, 2255, 2263, 2255], "n": 3501, "abstain": 435}, {"hits": [1103, 1215, 1287, 1302, 1288, 1311], "n": 3238, "abstain": 405}, {"hits": [443, 530, 606, 583, 585, 573], "n": 2795, "abstain": 359}, {"hits": [167, 188, 224, 232, 223, 228], "n": 1866, "abstain": 253}], "disc": [{"hits": [11, 11, 11, 11, 11, 11], "n": 243, "abstain": 134}, {"hits": [11, 4, 3, 6, 6, 9], "n": 238, "abstain": 135}, {"hits": [0, 0, 0, 0, 0, 0], "n": 231, "abstain": 134}, {"hits": [0, 1, 0, 0, 0, 1], "n": 216, "abstain": 129}, {"hits": [0, 0, 0, 0, 0, 0], "n": 186, "abstain": 116}]};
+    function selectStudy(index) {
+      const d=trials.detection[index];
+      for (const [i,item] of [...$("studyRows").children].entries()) item.setAttribute("aria-pressed",String(i===index));
+      text("studyDetail",d.name+" · "+d.hit+" hits, "+d.wrong+" wrong, "+d.miss+" missing. Error rate "+pct(d.wrong+d.miss,d.total)+". "+d.note);
+    }
+    trials.detection.forEach((d,i)=>{
+      const b=document.createElement("button");
+      b.className="studyRow";
+      const parts=[d.hit,d.wrong,d.miss].map(n=>'<i style="width:'+100*n/d.total+'%"></i>').join("");
+      b.innerHTML='<span>'+d.name+'</span><span class="segBar" aria-hidden="true">'+parts+'</span><strong>'+pct(d.hit,d.total)+'</strong><small>'+d.hit+' / '+d.total+'</small>';
+      b.onclick=()=>selectStudy(i);
+      $("studyRows").append(b);
+    });
+    selectStudy(0);
+    function compareSources(index) {
+      [...$("horizonPick").children].forEach((el,i)=>el.setAttribute("aria-pressed",String(index===i)));
+      const isDisc=$("motionSet").value==="disc";
+      const d=trials[$("motionSet").value][index];
+      text("sourceHint",isDisc?"One VOT2020 flying ring exchange, 248 frames. No training on this sport. Every frame was misclassified as cricket.":"39 SoccerNet clips from two previously evaluated matches. Moving-player contact model on historical tracks. This is a regression check.");
+      const variants=["Straight line","Physics","Real data","Real + FastPAN2","Real + PAN 2","Real + both"];
+      $("modelBreakdown").innerHTML=variants.map((key,i)=>'<div class="modelRow"><span>'+key+'</span><span class="segBar"><i style="width:'+100*d.hits[i]/d.n+'%"></i></span><strong>'+pct(d.hits[i],d.n)+'</strong><small>'+d.hits[i]+' / '+d.n+'</small></div>').join("");
+      const diff=n=>n?Math.abs(n)+(n>0?" more hits than ":" fewer hits than "):"as many hits as ";
+      text("gainNote","At "+labels[index]+", the combined model scored "+diff(d.hits[5]-d.hits[0])+ "straight-line motion and "+diff(d.hits[5]-d.hits[2])+ "real data alone. "+d.abstain+" of "+d.n+" opportunities had no forecast.");
+    }
+    labels.forEach((label,i)=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>compareSources(i);$("horizonPick").append(b)});
+    $("motionSet").onchange=()=>compareSources([...$("horizonPick").children].findIndex(b=>b.getAttribute("aria-pressed")==="true"));
+    compareSources(2);
+    instrument(null);
     function route() {
       const second = location.hash === "#secondChance";
       $("match").hidden = second;
@@ -4422,6 +4641,7 @@
         : ["#externalCheck", "#tennisStudy", "#footballStudy", "#transferStudy", "#cameraStudy"].includes(location.hash)
           ? "#externalCheck"
           : "#match";
+      $("match").classList.toggle("showStudy",current==="#externalCheck");
       for (const tab of document.querySelectorAll(".tabs a")) {
         if (tab.hash === current) tab.setAttribute("aria-current", "page");
         else tab.removeAttribute("aria-current");
@@ -4436,9 +4656,9 @@
         ++pairId;
         pausePair();
       }
-      if (current === "#externalCheck")
+      if (current === "#externalCheck" && location.hash !== "#externalCheck")
         $(location.hash.slice(1)).scrollIntoView();
-      else if (location.hash === "#match" || second) window.scrollTo(0, 0);
+      else if (location.hash === "#match" || second || current === "#externalCheck") window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", route);
     route();
