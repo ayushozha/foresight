@@ -1570,6 +1570,36 @@ nav .pick:hover{color:#101317;background:#ddff70}
   nav{height:auto;gap:4px}
   .tabs a{height:44px}
 }
+#telemetryLive{margin:14px 0;font-variant-numeric:tabular-nums}
+.teleColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:17px}
+.teleTitle,.teleLegend,#latencyStats{display:flex;justify-content:space-between;align-items:baseline;gap:7px}
+.teleTitle{font-weight:600}
+#telemetryLive small{color:#b5bec5;font-size:12px;font-weight:400;line-height:1.45}
+#driftBars{margin:12px 0}
+#driftBars>div{display:grid;grid-template-columns:56px 1fr 78px 38px;gap:6px;align-items:center;font-size:13px;height:26px}
+#driftBars b,#driftBars small{text-align:right}
+#driftBars span{background:#292f35;border-radius:3px;overflow:hidden}
+#driftBars i{height:7px;display:block;background:var(--cyan)}
+#driftBars .current i{background:var(--lime)}
+#driftBars .current{color:var(--lime)}
+#latencyStats{margin:13px 0}
+#latencyStats b{display:block;font-size:clamp(17px,1.55vw,24px);letter-spacing:-.5px}
+#latencyBars{height:98px;display:flex;align-items:flex-end;gap:1px;background:repeating-linear-gradient(to top,#30363b 0 1px,transparent 1px 25%);margin-bottom:6px}
+#latencyBars i{flex:1;min-width:0;background:var(--cyan)}
+@media(max-width:900px){.teleColumns{grid-template-columns:1fr;gap:22px}}
+.horizonVisual{border-block:1px solid var(--edge);padding:20px 0;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#trendRate{width:100%;display:block;margin:7px 0;overflow:visible}
+#trendRate text{font:13px Arial,sans-serif;fill:#c1cbd1}
+#trendKey{display:flex;gap:15px;flex-wrap:wrap;font-size:12px}
+#trendKey span:before{content:"";width:16px;height:3px;background:currentColor;margin-right:6px;display:inline-block;vertical-align:middle}
+#compareBase{font-size:13px;padding:6px;min-width:0}
+#gainChart{display:grid;gap:7px;margin:14px 0}
+#gainChart button{display:grid;grid-template-columns:55px 1fr 66px;gap:8px;align-items:center;width:100%;border-radius:5px;text-align:left;padding:8px 9px;font-size:13px;background:transparent;border:1px solid transparent}
+#gainChart button[aria-pressed=true],#gainChart button:hover{border-color:#515d63;background:#1b2226;color:white}
+#gainChart b{text-align:right}
+#gainChart span{background:linear-gradient(to right,#262e34 49.6%,#a0acb3 49.6% 50.4%,#262e34 50.4%);height:12px}
+#gainChart i{display:block;height:100%}
+@media(max-width:900px){.horizonVisual{grid-template-columns:1fr}.horizonVisual .teleTitle{flex-wrap:wrap;gap:8px}#trendRate text{font-size:16px}}
 </style>
   <header>
     <nav>
@@ -2044,6 +2074,22 @@ nav .pick:hover{color:#101317;background:#ddff70}
       </article>
       <article class="panel"><div class="pulseHeading"><h2>Track changes</h2><span>Latest first</span></div><div id="events">Start analysis to see tracking changes.</div></article>
     </div>
+<section class="panel pad" id="telemetryLive">
+  <div class="pulseHeading"><h2>Live telemetry</h2><span id="sampleWindow">Waiting for frames</span></div>
+  <div class="teleColumns">
+    <div>
+      <div class="teleTitle">Median forecast drift <small>Matched frames</small></div>
+      <div id="driftBars"></div>
+      <small>Distance to the later ball detection. Lower is better. This measures tracker agreement.</small>
+    </div>
+    <div>
+      <div class="teleTitle">Frame latency <small>Server to browser · estimated</small></div>
+      <div id="latencyStats"></div>
+      <div id="latencyBars" role="img" aria-label="Frame latency from oldest to newest"></div>
+      <div class="teleLegend"><small>Oldest</small><small>Orange exceeds 100 ms</small><small>Latest</small></div>
+    </div>
+  </div>
+</section>
     <div class="panel pad" id="callSummary">
       <div class="row">
         <div class="tools">
@@ -2191,7 +2237,21 @@ nav .pick:hover{color:#101317;background:#ddff70}
     <section class="panel proofPanel">
       <div class="pulseHeading"><h2>How far ahead can we predict?</h2><select id="motionSet" aria-label="Forecast dataset"><option value="football">Football · historical replay</option><option value="disc">Flying disc · unseen sport</option></select></div>
       <p id="sourceHint" class="note"></p>
-      <div id="horizonPick" aria-label="Choose a prediction horizon"></div>
+      <div class="teleColumns horizonVisual">
+  <div>
+    <div class="teleTitle"><span id="rateTitle">Forecast hit rate</span><small>By prediction horizon</small></div>
+    <svg id="trendRate" viewBox="0 0 510 200" role="img" aria-label="Forecast rates at five horizons"></svg>
+    <div id="trendKey"></div>
+  </div>
+  <div>
+    <div class="teleTitle">Combined model vs. baseline
+      <select aria-label="Comparison baseline" id="compareBase"></select>
+    </div>
+    <div id="gainChart"></div>
+    <small>Change in percentage points · orange means fewer hits</small>
+  </div>
+</div>
+<div id="horizonPick" aria-label="Choose a prediction horizon"></div>
       <div id="modelBreakdown"></div>
       <p class="note" id="gainNote"></p>
       <p class="note">A hit requires a correct start and endpoint. Misses include absent forecasts. The students learned from real footage, cached FastPAN2 generations and published PAN 2 clips. These scores do not include fresh PAN 2 inference.</p>
@@ -3223,7 +3283,37 @@ nav .pick:hover{color:#101317;background:#ddff70}
       if(row.ball)track(...row.ball,row.forecast?.pred,lime,16);
       ctx.restore();
     }
+    const latencyStrips=Array.from({length:120},()=>{
+      const bar=document.createElement("i");
+      $("latencyBars").append(bar);
+      return bar;
+    });
+    function drawSessionCharts() {
+      const latency=delays.slice(-120);
+      const n=latency.length;
+      text("sampleWindow",n?"Last "+n+" frames":"Waiting for frames");
+      const medians=labels.map((label,i)=>{
+        const data=historyRows.map(row=>row[i]).filter(Number.isFinite);
+        return {label,value:data.length?percentile(data,.5):null,count:data.length};
+      });
+      const top=Math.max(1,...medians.map(d=>d.value));
+      $("driftBars").innerHTML=medians.map(({label,value,count},i)=>
+        '<div class="'+(i===Number($("hz").value)?'current':'')+'">'+label+
+        '<span><i style="width:'+(100*value/top)+'%"></i></span><b>'+
+        (count?value.toFixed(1)+' px':dash)+'</b><small>'+count+'</small></div>').join("");
+      const ms=p=>n?Math.round(percentile(latency,p))+" ms":dash;
+      const stats=[["Median",ms(.5)],["95th percentile",ms(.95)],["Within 100 ms",pct(latency.filter(v=>v<=100).length,n)]];
+      $("latencyStats").innerHTML=stats.map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join("");
+      const ceiling=Math.max(100,...latency);
+      latencyStrips.forEach((bar,i)=>{
+        const v=latency[i+n-latencyStrips.length];
+        bar.style.height=(v==null?0:100*v/ceiling)+"%";
+        bar.style.background=v>100?"#ffb077":"var(--cyan)";
+        bar.title=v==null?"":Math.round(v)+" ms";
+      });
+    }
     function instrument(row,score,summary){
+      drawSessionCharts();
       const n=delays.length;
       const quality=row?.scene?.uncertain?"Uncertain":row?.source;
       $("dialValue").setAttribute("stroke-dasharray",(score??0)+" 100");
@@ -3319,7 +3409,7 @@ nav .pick:hover{color:#101317;background:#ddff70}
       instrument(r,score,summary);
     }
     $("hz").onchange = () => {
-      positionPlot(latest);
+      positionPlot(latest); drawSessionCharts();
       referenceZones();
       draw();
       details();
@@ -4622,16 +4712,51 @@ nav .pick:hover{color:#101317;background:#ddff70}
       const name=sport[0].toUpperCase()+sport.slice(1);
       $("motionSet").add(new Option(name+" · timed replay","timed-"+sport));
     }
+    const seriesNames=["Straight line","Physics","Real data","Real + FastPAN2","Real + PAN 2","Real + both"];
+    const lineColors=["#b8c3cc","#ffb077","#53e7eb","#ba9cff","#ff98c7","#c9fa27"];
+    seriesNames.slice(0,-1).forEach((name,i)=>$("compareBase").add(new Option(name,i)));
+    $("compareBase").value="1";
+    function horizonChart(rows,index,isCricket){
+      const base=Number($("compareBase").value);
+      const selected=[...new Set([base,2,5])];
+      const rates=rows.map(d=>d.hits.map(n=>100*n/d.n));
+      const high=Math.max(5,Math.ceil(Math.max(...rates.flat())/5)*5);
+      const x=i=>54+i*105, y=v=>164-144*v/high;
+      const title=isCricket?"Tracker agreement":"Forecast hit rate";
+      text("rateTitle",title);
+      const ticks=Array.from({length:5},(_,i)=>{
+        const v=i*high/4;
+        return `<path d="M49 ${y(v)} H484" stroke="#333c42"/><text x="43" y="${y(v)+4}" text-anchor="end">${+v.toFixed(1)}%</text><text x="${x(i)}" y="188" text-anchor="middle">${labels[i]}</text>`;
+      });
+      const traces=selected.map(k=>{
+        const points=rates.map((r,i)=>[x(i),y(r[k])]);
+        return `<g stroke="${lineColors[k]}" fill="#101417" stroke-width="2.5"><polyline points="${points.join(' ')}" fill="none" stroke-dasharray="${k===5?'none':k===2?'6 4':'2 3'}"/>`+points.map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${i===index?5:3}"><title>${seriesNames[k]} · ${labels[i]} · ${rates[i][k].toFixed(1)}%</title></circle>`).join("")+"</g>";
+      });
+      $("trendRate").innerHTML=ticks.join("")+`<path d="M${x(index)} 12 V170" stroke="#b8c3cc" stroke-dasharray="4 4"/>`+traces.join("");
+      $("trendKey").innerHTML=selected.map(k=>`<span style="color:${lineColors[k]}">${seriesNames[k]} · ${rates[index][k].toFixed(1)}%</span>`).join("");
+      const gain=rates.map(r=>r[5]-r[base]),limit=Math.max(.1,...gain.map(Math.abs));
+      const chart=$("gainChart");
+      chart.replaceChildren();
+      gain.forEach((delta,i)=>{
+        const b=document.createElement("button"),w=50*Math.abs(delta)/limit;
+        const color=delta<0?"#ffb077":delta>0?"#c9fa27":"#c4cdd1";
+        b.setAttribute("aria-pressed",String(i===index));
+        b.innerHTML=`${labels[i]}<span><i style="margin-left:${delta<0?50-w:50}%;width:${w}%;background:${color}"></i></span><b style="color:${color}">${delta>0?"+":""}${delta.toFixed(2)}</b>`;
+        b.onclick=()=>compareSources(i);
+        chart.append(b);
+      });
+      $("compareBase").onchange=()=>horizonChart(rows,index,isCricket);
+    }
     function compareSources(index) {
       [...$("horizonPick").children].forEach((el,i)=>el.setAttribute("aria-pressed",String(index===i)));
       const set=$("motionSet").value, sport=set.split("-")[1], replay=trials.replay[sport];
-      const d=(replay?.scores??trials[set])[index];
+      const rows=replay?.scores??trials[set], d=rows[index]; horizonChart(rows,index,sport==="cricket");
       if(replay){
         const truth=sport==="cricket"?"Agreement with another tracker only.":"Measured against labeled positions.";
         text("sourceHint","Earlier local upload test · "+replay.frames+" frames. "+truth+" Detection within 32 px on "+replay.found+" of "+replay.visible+" reference frames ("+pct(replay.found,replay.visible)+"). Median latency "+replay.delay[0]+" ms, 95th percentile "+replay.delay[1]+" ms. Late forecasts count as misses.");
       }else
       text("sourceHint",set==="disc"?"One VOT2020 flying ring exchange, 248 frames. No training on this sport. Every frame was misclassified as cricket.":"39 SoccerNet clips from two previously evaluated matches. Moving-player contact model on historical tracks. This is a regression check.");
-      const variants=["Straight line","Physics","Real data","Real + FastPAN2","Real + PAN 2","Real + both"];
+      const variants=seriesNames;
       $("modelBreakdown").innerHTML=variants.map((key,i)=>'<div class="modelRow"><span>'+key+'</span><span class="segBar"><i style="width:'+100*d.hits[i]/d.n+'%"></i></span><strong>'+pct(d.hits[i],d.n)+'</strong><small>'+d.hits[i]+' / '+d.n+'</small></div>').join("");
       const diff=n=>n?Math.abs(n)+(n>0?" more hits than ":" fewer hits than "):"as many hits as ";
       text("gainNote","At "+labels[index]+", the combined model scored "+diff(d.hits[5]-d.hits[0])+ "straight-line motion and "+diff(d.hits[5]-d.hits[2])+ "real data alone. "+d.abstain+" of "+d.n+" opportunities "+(replay?"had no forecast in time. "+d.late+" frames arrived late.":"had no forecast."));
