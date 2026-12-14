@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Foresight · One rally</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101416;
+      color: #eff1ec;
+      margin: 0 auto;
+      max-width: 1400px;
+      padding: 3vw;
+      font: 16px/1.5 system-ui;
+    }
+    a,
+    small {
+      color: #ccfa78;
+    }
+    small {
+      letter-spacing: 0.13em;
+      font: 600 12px monospace;
+    }
+    h1 {
+      font-size: clamp(32px, 4vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -0.05em;
+      margin: 20px 0 10px;
+    }
+    p {
+      color: #b5bfc0;
+      margin: 10px 0 20px;
+    }
+    nav,
+    section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    nav {
+      justify-content: space-between;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 26px 0 16px;
+    }
+    article {
+      border: 1px solid #364043;
+      background: #181e20;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    header {
+      padding: 13px;
+      font-weight: 600;
+      border-top: 3px solid var(--c);
+    }
+    video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+    }
+    button,
+    select {
+      background: #21292b;
+      color: white;
+      border: 1px solid #3c4749;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button {
+      background: #d7ff80;
+      color: #101416;
+      font-weight: 650;
+    }
+    input {
+      flex: 1;
+      min-width: 120px;
+      accent-color: #d7ff80;
+    }
+    output {
+      font: 14px monospace;
+    }
+    aside {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 26px;
+    }
+    aside article {
+      padding: 20px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+    svg {
+      width: 100%;
+      height: 125px;
+      margin-top: 10px;
+    }
+    p:last-child {
+      margin-bottom: 0;
+    }
+    @media (max-width: 760px) {
+      main,
+      aside {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 18px;
+      }
+      select {
+        max-width: 100%;
+      }
+    }
+  </style>
+  <nav>
+    <small>FORESIGHT / SECOND CHANCE</small><a href="/#auto">Live tracking ↗</a>
+  </nav>
+  <h1>One rally, two possible returns.</h1>
+  <p>
+    At 2.17 seconds the ball was moving left and down. FastPAN2 received one
+    frame and a different instruction for each return. The recording shows what
+    actually happened.
+  </p>
+  <main></main>
+  <section>
+    <button id="play">Play together</button
+    ><input
+      type="range"
+      id="seek"
+      aria-label="Replay time"
+      min="0"
+      max="3.5"
+      step=".01"
+      value="0"
+    /><output>0.00 s</output>
+    <select id="mode" aria-label="Generation settings">
+      <option value="-matched">Matched size · rewritten prompt</option>
+      <option value="">First run · raw prompt</option>
+    </select>
+  </section>
+  <aside>
+    <article>
+      <h2>Where the near player moved</h2>
+      <p>
+        Horizontal position over 3.5 seconds. Higher lines mean farther right.
+      </p>
+      <svg
+        viewBox="0 0 480 120"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Near player position, recording moves left earlier than both simulations"
+      ></svg>
+      <p id="errors"></p>
+    </article>
+    <article>
+      <h2>Can the tracker see the ball?</h2>
+      <p>
+        11 reviewed clips across soccer, tennis and basketball. Hits within 32
+        px on a 720p screen.
+      </p>
+      <div id="stats"></div>
+      <p>
+        Three-frame forecast hits include tracking failures. The extra pass
+        processes larger sources at 1536 pixels wide.
+      </p>
+      <a href="/hd/test">View measurements</a>
+    </article>
+  </aside>
+  <script>
+    const $ = (q) => document.querySelector(q),
+      keys = ["real", "cross", "line"],
+      colors = ["#d7ff80", "#ffbb75", "#8dcaff"],
+      titles = [
+        "Recording · 1080p",
+        "FastPAN2 · cross-court prompt",
+        "FastPAN2 · down-the-line prompt",
+      ];
+    $("main").innerHTML = keys
+      .map(
+        (k, i) =>
+          '<article><header style="--c:' +
+          colors[i] +
+          '">' +
+          titles[i] +
+          '</header><video muted playsinline preload="auto"></video></article>',
+      )
+      .join("");
+    const clips = [...document.querySelectorAll("video")],
+      seek = $("#seek"),
+      play = $("#play"),
+      mode = $("#mode");
+    let running = false;
+    function pause() {
+      running = false;
+      clips.forEach((v) => v.pause());
+      play.textContent = "Play together";
+    }
+    function show(t) {
+      seek.value = t;
+      $("output").textContent = Number(t).toFixed(2) + " s";
+    }
+    function load() {
+      pause();
+      show(0);
+      clips.forEach(
+        (v, i) => (v.src = "/hd/" + keys[i] + (i ? mode.value : "")),
+      );
+      draw();
+    }
+    mode.onchange = load;
+    seek.oninput = () => {
+      pause();
+      show(seek.value);
+      clips.forEach((v) => (v.currentTime = +seek.value));
+    };
+    function tick() {
+      if (!running) return;
+      const t = clips[0].currentTime;
+      if (t >= +seek.max) {
+        pause();
+        clips.forEach((v) => (v.currentTime = +seek.max));
+        show(seek.max);
+        return;
+      }
+      show(t);
+      for (const v of clips.slice(1))
+        if (Math.abs(v.currentTime - t) > 0.1) v.currentTime = t;
+      requestAnimationFrame(tick);
+    }
+    play.onclick = async () => {
+      if (running) return pause();
+      if (+seek.value >= +seek.max) clips.forEach((v) => (v.currentTime = 0));
+      play.textContent = "Pause";
+      running = true;
+      try {
+        await Promise.all(clips.map((v) => v.play()));
+        tick();
+      } catch {
+        pause();
+        play.textContent = "Retry playback";
+      }
+    };
+    async function draw() {
+      const d = await (await fetch("/hd/comparison")).json();
+      $("svg").hidden = !mode.value;
+      $("svg").style.display = mode.value ? "block" : "none";
+      $("#errors").textContent = mode.value
+        ? "Mean horizontal error across " +
+          d.common +
+          " samples including the initial frame was " +
+          d.meanErrorPercent.cross +
+          "% of screen width for cross-court and " +
+          d.meanErrorPercent.line +
+          "% for down the line. These are detector estimates."
+        : "Both initial runs lost the far player. The matched runs also used a different seed and prompt rewriting.";
+      $("svg").innerHTML = keys
+        .map(
+          (k, i) =>
+            '<polyline fill="none" stroke="' +
+            colors[i] +
+            '" stroke-width="3" points="' +
+            d.xPercent[k]
+              .map((x, j) =>
+                [(j * 480) / (d.xPercent[k].length - 1), 120 - x * 1.5].join(
+                  ",",
+                ),
+              )
+              .join(" ") +
+            '"/>',
+        )
+        .join("");
+    }
+    fetch("/hd/test")
+      .then((r) => r.json())
+      .then(
+        (d) =>
+          ($("#stats").innerHTML = Object.entries(d)
+            .map(
+              ([k, { all: a }]) =>
+                '<p><b style="color:white">' +
+                (k === "native" ? "720p + extra pass" : k) +
+                "</b> · " +
+                a.found +
+                "/" +
+                a.visible +
+                " found · " +
+                a[3].hits +
+                "/" +
+                a[3].n +
+                " forecasts · " +
+                Math.round(a.ms[0]) +
+                " ms median</p>",
+            )
+            .join("")),
+      );
+    load();
+  </script>
+</html>

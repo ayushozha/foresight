@@ -1,0 +1,3989 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="icon" href="data:," /><title>Foresight / Match replay</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0e1113;
+      color: #f3f4ee;
+      font:
+        15px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        Arial,
+        sans-serif;
+    }
+    main,
+    header {
+      max-width: 1240px;
+      margin: auto;
+      padding: 0 4%;
+    }
+    header,
+    nav,
+    .row,
+    .tools {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-block: 24px;
+      border-bottom: 1px solid #2d3438;
+      justify-content: space-between;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -1.2px;
+    }
+    .logo i {
+      color: #c6fa68;
+      margin-right: 10px;
+      font-style: normal;
+    }
+    button,
+    select,
+    input,
+    .file {
+      font: inherit;
+      background: #202628;
+      border: 1px solid #384044;
+      border-radius: 8px;
+      color: inherit;
+      padding: 10px 14px;
+      max-width: 100%;
+    }
+    button,
+    select,
+    .file {
+      cursor: pointer;
+    }
+    button:hover,
+    .file:hover {
+      border-color: #c6fa68;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    nav button {
+      border-color: transparent;
+      color: #abb3b7;
+      background: none;
+      font-weight: 600;
+    }
+    nav .on {
+      background: #30373a;
+      color: white;
+    }
+    button.primary {
+      background: #c6fa68;
+      color: #151915;
+      font-weight: 650;
+      border-color: transparent;
+    }
+    small,
+    .tag,
+    th {
+      color: #a6b0b2;
+      letter-spacing: 1.3px;
+      font:
+        600 11px/1.4 ui-monospace,
+        monospace;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(29px, 3.3vw, 45px);
+      letter-spacing: -1.7px;
+      margin: 5px 0 6px;
+      line-height: 1.13;
+    }
+    h2 {
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      margin: 0 0 12px;
+    }
+    p {
+      color: #b5bfc2;
+      margin: 8px 0 15px;
+    }
+    section {
+      margin: 30px 0 50px;
+    }
+    article,
+    .panel {
+      background: #171c1e;
+      border: 1px solid #30383c;
+      border-radius: 14px;
+      padding: 18px;
+      min-width: 0;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr);
+      gap: 18px;
+      align-items: start;
+      margin: 18px 0;
+    }
+    .tools {
+      margin: 18px 0;
+    }
+    .row {
+      justify-content: space-between;
+    }
+    canvas,
+    video {
+      display: block;
+      width: 100%;
+      background: black;
+      border-radius: 8px;
+    }
+    canvas {
+      cursor: crosshair;
+    }
+    video {
+      max-height: 440px;
+    }
+    input[type="range"] {
+      accent-color: #c6fa68;
+      padding: 0;
+      flex: 1;
+    }
+    input[type="number"] {
+      width: 80px;
+    }
+    b,
+    .green {
+      color: #c6fa68;
+    }
+    .orange {
+      color: #ffb890;
+    }
+    .blue {
+      color: #76d5ff;
+    }
+    .stat {
+      font-size: 25px;
+      letter-spacing: -0.8px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 14px;
+      padding: 15px 0;
+    }
+    .metrics > div,
+    .item {
+      display: grid;
+      gap: 5px;
+    }
+    .item {
+      padding: 12px 0;
+      border-top: 1px solid #32383b;
+    }
+    .notice {
+      font-size: 13px;
+      color: #a6b0b2;
+      margin-top: 10px;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .pair video {
+      margin: 10px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    details {
+      margin: 14px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 10px;
+      border-bottom: 1px solid #343a3b;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    a {
+      color: #c6fa68;
+    }
+    #err {
+      color: #ffb890;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    aside {
+      min-width: 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .tag {
+      color: #c6fa68;
+    }
+    footer {
+      padding: 18px 0;
+      color: #a1acae;
+      border-top: 1px solid #30383c;
+      font-size: 12px;
+    }
+    @media (max-width: 800px) {
+      .layout,
+      .pair {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding-block: 15px;
+      }
+      nav {
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+      nav button {
+        padding: 8px;
+      }
+      article {
+        padding: 12px;
+      }
+      section {
+        margin-top: 20px;
+      }
+    }
+    .primaryFile {
+      background: #c6fa68;
+      color: #121711;
+      font-weight: 650;
+    }
+    .autoGrid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.5fr) minmax(260px, 1fr);
+      gap: 16px;
+      margin: 16px 0;
+      align-items: start;
+    }
+    #autoStats {
+      grid-template-columns: 1fr 1fr;
+    }
+    .sideAuto h2,
+    .legendAuto {
+      margin-bottom: 0;
+    }
+    .sideAuto select {
+      padding: 6px;
+      font-size: 13px;
+    }
+    #autoName {
+      max-width: 65%;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    .legendAuto {
+      font-size: 13px;
+      color: #bbc5c9;
+      gap: 18px;
+    }
+    #autoReview h3 {
+      font-size: 16px;
+      margin: 24px 0 6px;
+    }
+    #autoReview th {
+      font-size: 11px;
+    }
+    #autoReview td {
+      font-variant-numeric: tabular-nums;
+    }
+    #autoErr {
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    #autoSeek {
+      min-width: 65px;
+      flex: 1;
+    }
+    @media (max-width: 850px) {
+      .autoGrid {
+        grid-template-columns: 1fr;
+      }
+      .legendAuto {
+        gap: 10px;
+      }
+      .autoStage .row {
+        gap: 6px;
+      }
+      #auto .tools {
+        margin: 12px 0;
+      }
+      #auto button,
+      #auto .file {
+        padding: 8px;
+      }
+      #autoStats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .autoRow {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 4px;
+      margin: 5px 0;
+    }
+    .autoRow > *:not(:first-child) {
+      text-align: right;
+    }
+    .autoRow small {
+      letter-spacing: 0.3px;
+    }
+    #autoCanvas {
+      aspect-ratio: 16/9;
+    }
+    #autoSim {
+      font-size: 13px;
+      margin: 4px 0 12px;
+    }
+    #auto section,
+    #auto {
+      margin-top: 20px;
+    }
+    #auto h1 {
+      font-size: clamp(31px, 3.3vw, 46px);
+    }
+    #telemetry,
+    #newTrial {
+      margin: 16px 0;
+    }
+    #telemetry h2,
+    #newTrial h2 {
+      margin: 5px 0 12px;
+      font-size: 22px;
+    }
+    #teleGrid,
+    #trialCards,
+    .trialGrid {
+      display: grid;
+      gap: 14px;
+    }
+    #teleGrid {
+      grid-template-columns: 1fr 1fr 1.12fr;
+    }
+    .plotCard,
+    #trialCards > div {
+      border-radius: 12px;
+      border: 1px solid #344041;
+      background: #101516;
+      padding: 15px;
+      min-width: 0;
+    }
+    .plotCard canvas {
+      width: 100%;
+      border-radius: 5px;
+      cursor: default;
+      background: transparent;
+    }
+    .plotCard .row {
+      margin: 10px 0;
+    }
+    .plotCard strong {
+      font-size: 21px;
+      letter-spacing: -0.7px;
+    }
+    .plotCard .row span {
+      color: #adbabc;
+      font-size: 12px;
+    }
+    #eventLog {
+      display: grid;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .eventRow {
+      border-top: 1px solid #283132;
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 8px;
+      font-size: 13px;
+      padding: 7px 0;
+      line-height: 1.25;
+    }
+    .eventRow time {
+      font:
+        12px ui-monospace,
+        monospace;
+      color: #829496;
+    }
+    #trialCards {
+      grid-template-columns: repeat(4, 1fr);
+      margin: 14px 0;
+    }
+    #trialCards > div {
+      display: grid;
+      gap: 5px;
+    }
+    .trialGrid {
+      grid-template-columns: 1fr 1.25fr;
+      gap: 28px;
+    }
+    .trialGrid > div {
+      min-width: 0;
+    }
+    #newTrial h3 {
+      margin: 8px 0;
+    }
+    .barChart {
+      margin: 13px 0;
+    }
+    .barChart .row {
+      margin-bottom: 6px;
+    }
+    .barTrack {
+      height: 6px;
+      background: #283032;
+      margin: 4px 0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .barTrack div {
+      height: 100%;
+      border-radius: 4px;
+    }
+    #worldTrial {
+      border-top: 1px solid #394344;
+      margin-top: 16px;
+      padding: 10px 0;
+    }
+    #saveLog {
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+    @media (max-width: 880px) {
+      #teleGrid,
+      .trialGrid {
+        grid-template-columns: 1fr 1fr;
+      }
+      #teleGrid > div:last-child {
+        grid-column: 1/-1;
+      }
+      #trialCards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 680px) {
+      #teleGrid,
+      .trialGrid {
+        grid-template-columns: 1fr;
+      }
+      .plotCard {
+        padding: 12px;
+      }
+      #trialCards .stat {
+        font-size: 21px;
+      }
+    }
+    .worldBars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: 0 24px;
+    }
+    #newTrial .tools {
+      margin: 0;
+    }
+    #rematch,
+    #joint {
+      margin: 18px 0;
+    }
+    #joint h2 {
+      font-size: 23px;
+      margin: 6px 0 12px;
+    }
+    #jointCards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    #jointCards > div {
+      background: #101516;
+      border: 1px solid #344041;
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 7px;
+    }
+    #jointCards .stat {
+      font-size: 23px;
+    }
+    #joint .notice {
+      margin: 10px 0;
+    }
+    #joint details {
+      margin: 14px 0;
+    }
+    #rematch a,
+    #joint a {
+      color: #d7ff80;
+    }
+    #cameraInfo {
+      margin: 10px 0;
+      color: #9dacb0;
+      font-size: 13px;
+    }
+    @media (max-width: 760px) {
+      #jointCards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #jointCards .stat {
+        font-size: 18px;
+      }
+      #joint .trialGrid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <header>
+    <div class="logo"><i>◎</i>Foresight</div>
+    <nav>
+      <a style="color: #d7ff80" href="/live">Live HD ↗</a>
+      <a style="color: #d7ff80" href="/live?sport=cricket&amp;model=adaptive">Cricket ↗</a>
+      <a style="color: #d7ff80" href="/football">Football ↗</a
+      ><button id="autoNav">Live</button><button id="pitchNav">Match lab</button
+      ><button id="poolNav">Pool</button
+      ><button id="motionNav">Sport transfer</button
+      ><button id="worldNav">FastPAN2</button
+      ><button id="scoreNav">Benchmark</button>
+    </nav>
+    <small>Local replay</small>
+  </header>
+  <main>
+    <div id="err" role="alert"></div>
+    <section id="auto" hidden>
+      <div class="tag">Foresight &nbsp; / &nbsp; Automatic tracking</div>
+      <h1>Read the next play.</h1>
+      <p>
+        Upload a game or start a camera. Tracking begins as soon as the video
+        plays.
+      </p>
+      <div class="tools">
+        <label class="file primaryFile"
+          >↑ &nbsp; Upload video<input
+            type="file"
+            id="autoFile"
+            hidden
+            accept="video/*"
+        /></label>
+        <button id="autoCam">Start camera</button>
+        <select id="autoSelect" aria-label="Choose example">
+          <option value="1">Soccer · wide view</option>
+          <option value="22">Soccer · close-up</option>
+          <option value="54">Tennis · hard court</option>
+          <option value="52">Tennis · serve</option>
+          <option value="9">Basketball · transition</option>
+          <option value="11">Basketball · half court</option>
+          <option value="2">Basketball · hoop drill</option>
+        </select>
+        <select aria-label="Live model" id="remLive">
+          <option value="specialist">Sport specialists · beta</option>
+          <option value="original">Original detector</option></select
+        ><button id="goScores">View error rates ↓</button
+        ><a href="/hd" style="color: #d7ff80">Tennis comparison ↗</a>
+      </div>
+      <div class="autoGrid">
+        <article class="autoStage">
+          <div class="row">
+            <small id="autoName">Soccer</small><b id="autoBadge">Loading…</b>
+          </div>
+          <video muted playsinline hidden id="autoVideo"></video>
+          <canvas
+            width="1280"
+            height="720"
+            id="autoCanvas"
+            style="margin: 14px 0; cursor: default"
+          ></canvas>
+          <div class="row">
+            <button class="primary" id="autoPlay">Play</button
+            ><input
+              aria-label="Video time"
+              type="range"
+              id="autoSeek"
+              min="0"
+              max="1"
+              step=".01"
+              value="0"
+            /><small id="autoTime">0.00 s</small
+            ><button id="autoStop">Stop</button>
+          </div>
+          <div class="tools legendAuto">
+            <span class="green">● Joint forecast</span
+            ><span class="orange">● Ball</span
+            ><span class="blue">● Velocity</span><span>— Recent track</span>
+          </div>
+        </article>
+        <article class="sideAuto">
+          <div class="row">
+            <h2>Live readout</h2>
+            <select aria-label="Forecast horizon" id="autoTimeAhead">
+              <option value=".125">+125 ms</option>
+              <option value=".25">+250 ms</option>
+              <option selected value=".5">+500 ms</option>
+              <option value="1">+1 s</option>
+            </select>
+          </div>
+          <div class="metrics" id="autoStats"></div>
+          <div class="item">
+            <small>Ball detection</small><strong id="autoBall">Scanning</strong>
+          </div>
+          <div class="item">
+            <small>Forecast check · miss rate · 32 px</small>
+            <div id="autoErr"></div>
+          </div>
+          <div class="notice" id="autoFoot">Checking detections locally.</div>
+        </article>
+      </div>
+      <article id="telemetry">
+        <div class="row">
+          <div>
+            <div class="tag">Live telemetry</div>
+            <h2>What changed on the field?</h2>
+          </div>
+          <small id="sampleStats">Waiting for video</small>
+        </div>
+        <div class="row">
+          <div id="cameraInfo"></div>
+          <label
+            ><input type="checkbox" checked id="branches" /> ±1 px
+            sensitivity</label
+          >
+        </div>
+        <div id="teleGrid">
+          <div class="plotCard">
+            <small>Ball position · screen coordinates</small>
+            <div class="row">
+              <strong id="ballXY">—</strong><span id="ballSpeed"></span>
+            </div>
+            <canvas id="trailMap" width="480" height="220"></canvas>
+            <div id="trackStatus" class="notice"></div>
+          </div>
+          <div class="plotCard">
+            <small>Forecast error · last 8 seconds</small>
+            <div class="row">
+              <strong id="errorNow">—</strong><span id="errorKey"></span>
+            </div>
+            <canvas id="errorPlot" width="480" height="220"></canvas>
+            <div class="notice">
+              <span class="green">● Joint</span> &nbsp;
+              <span class="blue">● Velocity</span> &nbsp;
+              <span class="orange">– 32 px limit</span>
+            </div>
+          </div>
+          <div class="plotCard">
+            <small>Event log · video time</small>
+            <div id="eventLog" aria-label="Recent events"></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top: 15px">
+          <small id="frameHealth"></small
+          ><button id="saveLog">Export session ↓</button>
+        </div>
+      </article>
+      <article id="rematch">
+        <div class="row">
+          <div>
+            <div class="tag">Ball tracking · paired test</div>
+            <h2>Does the new model follow the play?</h2>
+          </div>
+          <div class="tools">
+            <select id="remSet" aria-label="Evaluation set">
+              <option value="validation">Fresh clips</option>
+              <option value="review">Reviewed clips</option>
+              <option value="report">First retrain · reviewed</option>
+            </select>
+            <select id="remH" aria-label="Forecast steps">
+              <option value="1">+1 frame</option>
+              <option value="3" selected>+3 frames</option>
+              <option value="6">+6 frames</option>
+            </select>
+          </div>
+        </div>
+        <p id="remScope"></p>
+        <div class="trialGrid">
+          <div>
+            <h3>Ball found</h3>
+            <div id="remDetect"></div>
+          </div>
+          <div>
+            <h3>Forecast on target</h3>
+            <div id="remPred"></div>
+          </div>
+        </div>
+        <p class="notice" id="remError"></p>
+        <p id="remKnown"></p>
+        <p id="remLegacy"></p>
+        <details>
+          <summary>Inspect each clip and the scoring rules</summary>
+          <div id="remList"></div>
+          <p>
+            10 consecutive frames per clip after 5 warm-up frames. Approximate
+            manual labels. Unknown positions are excluded. A hit is within 32
+            pixels at 1280 × 720. Forecasts require a correct start and
+            endpoint. Missing forecasts count as misses. Source frame rates
+            vary. Timing includes player detection and ball forecasting,
+            excluding playback, decoding and network time.
+          </p>
+          <p>
+            Training used cached FastPAN2 simulations and motion from IFM’s
+            public PAN 2 video. The specialist version adds a basketball
+            detector and a tennis motion check. Pretraining overlap is unknown.
+          </p>
+          <a id="remDownload" download
+            >Download predictions, labels and source links ↓</a
+          >
+        </details>
+      </article>
+      <article id="joint">
+        <div class="row">
+          <div>
+            <div class="tag">Combined motion model · before and after</div>
+            <h2>How far ahead can it see?</h2>
+          </div>
+          <div class="tools">
+            <select id="jointMode" aria-label="Detector comparison">
+              <option value="auto">Automatic · follow-up</option>
+              <option value="heat">Two-frame network</option></select
+            ><select id="jointSelect" aria-label="Test sport"></select>
+          </div>
+        </div>
+        <div class="notice" id="jointNote">Loading scored sequences…</div>
+        <div id="jointCards"></div>
+        <div class="trialGrid">
+          <div>
+            <h3>Ball detection</h3>
+            <div id="jointBars"></div>
+            <small id="jointLegend"></small>
+          </div>
+          <div>
+            <h3>Forecasts by frames ahead</h3>
+            <div id="jointErrors"></div>
+          </div>
+        </div>
+        <div class="notice">
+          Hits require a correct starting position and endpoint within 32 px at
+          1280 × 720. Every visible start and finish after two warm-up frames
+          counts, including lost tracks. Mean distance uses matched starts with
+          forecasts. Frame rates vary by source.
+        </div>
+        <details>
+          <summary>How training and timing work</summary>
+          <p>
+            Both versions use the same local predictor. The live view selects a
+            two-frame network for soccer-like scenes and a tree classifier for
+            other views. The view classifier uses image features, with no sport
+            input. The two-frame comparison uses that network alone. The
+            predictor learned from FastPAN2 ball simulations, motion tracked in
+            IFM’s published PAN 2 demo, labeled sports frames and simulated 3D
+            trajectories. Neither video generator runs on each frame. Motion
+            estimates use a shared camera shift and can fail during cuts or
+            zooms. Training and evaluation use disjoint source groups. Provider
+            pretraining overlap is unknown. Twelve-frame and longer forecasts
+            use soccer footage only.
+          </p>
+          <div id="jointSpeed"></div>
+          <a href="/auto/joint-report" download="joint-results.json"
+            >Download scores by sequence ↓</a
+          >
+        </details>
+      </article>
+      <details class="panel">
+        <summary>Earlier detector comparison · archived</summary>
+        <article id="newTrial">
+          <div class="row">
+            <div>
+              <div class="tag">Paired evaluation · new footage</div>
+              <h2>Ball detection before and after</h2>
+            </div>
+            <div class="tools">
+              <select id="sportFilter" aria-label="Filter sport"></select
+              ><select
+                id="trialFilter"
+                aria-label="Filter new matches"
+              ></select>
+            </div>
+          </div>
+          <div class="notice" id="trialSub"></div>
+          <div id="trialCards"></div>
+          <div class="trialGrid">
+            <div>
+              <h3>Ball located within 32 px</h3>
+              <div class="notice">
+                Gray = previous detector &nbsp; · &nbsp; Lime = updated
+              </div>
+              <div id="sportBars"></div>
+            </div>
+            <div>
+              <h3>500 ms forecast errors</h3>
+              <div id="trialTable"></div>
+            </div>
+          </div>
+          <div id="worldTrial"></div>
+          <details>
+            <summary>Inspect every clip and the scoring rules</summary>
+            <div id="trialDetails"></div>
+          </details>
+        </article>
+      </details>
+      <details class="panel">
+        <summary>Tracking method and FastPAN2 simulation</summary>
+        <p>
+          Pause to generate an alternative play. The simulation is separate from
+          live scores. This sends the displayed source frame and motion prompt
+          to Reactor.
+        </p>
+        <button disabled id="autoSim">
+          Simulate paused frame · paid FastPAN2 run</button
+        ><span id="simNote" class="notice"></span
+        ><video controls muted playsinline hidden id="autoSimulation"></video>
+        <p>
+          YOLO11 locates people. A dedicated ball classifier uses color, shape
+          and motion. The local model forecasts in screen coordinates using
+          FastPAN2 ball tracks and motion from IFM’s PAN 2 demo. Player
+          forecasts share the motion model and have no independent player
+          benchmark here. Pale lines show sensitivity to a one-pixel shift in
+          the motion estimate. Between measurements we project the last velocity
+          for up to 200 ms. Only measured frames issue scored predictions.
+        </p>
+        <p>
+          Live errors compare forecasts with later detections. A drifting or
+          switched track can mislead this measure. Each new clip, seek or
+          horizon change resets the counters. Uploads are processed on this
+          computer. No frames go to Reactor automatically.
+        </p>
+      </details>
+      <details class="panel">
+        <summary>Previous development clips · 18 videos</summary>
+        <article id="autoReview" style="margin-top: 18px">
+          <div class="tag">Evaluation &nbsp; / &nbsp; 18 clips</div>
+          <h2 style="margin-top: 8px">Where does it miss?</h2>
+          <p>
+            Automatic detections and 500 ms forecasts checked against reference
+            positions. One starting frame per clip. Lower miss rates are better.
+          </p>
+          <div id="autoReport"></div>
+          <p class="notice">
+            A hit is within 32 pixels on a 1280 × 720 frame. Extra detections
+            are unmatched candidates. Forecast misses use only issued forecasts
+            with a matched start and a visible outcome. Coverage counts the
+            opportunities missed before prediction. The clips include previously
+            reviewed footage. This is a diagnostic, not an independent
+            tournament test.
+          </p>
+        </article>
+      </details>
+    </section>
+    <section id="pitch" hidden>
+      <div class="tag">Match lab &nbsp; / &nbsp; FastPAN2</div>
+      <h1>What if the defender pressed?</h1>
+      <p>
+        One starting frame, four simulated plays. Pick a scenario and follow the
+        ball or a runner. Click a path to isolate it.
+      </p>
+      <div class="tools" id="choices"></div>
+      <div class="panel">
+        <div class="row">
+          <small id="viewLabel"></small><b id="viewTime"></b>
+        </div>
+        <canvas
+          id="match"
+          width="1280"
+          height="520"
+          style="margin: 12px 0"
+        ></canvas>
+        <video id="future" playsinline muted hidden></video
+        ><video
+          id="sourceMatch"
+          playsinline
+          muted
+          hidden
+          src="/field/original"
+        ></video>
+        <div class="row">
+          <button class="primary" id="watch">Play</button
+          ><input
+            id="matchTime"
+            type="range"
+            aria-label="Forecast time"
+            min="0"
+            max="48"
+            value="0"
+          /><button id="truthMatch">Reveal reality</button
+          ><button id="everyone">All tracks</button>
+        </div>
+        <div class="tools">
+          <span class="orange">● Ball</span
+          ><span class="green">● Green team</span
+          ><span class="blue">● White team</span><small id="matchCount"></small>
+        </div>
+        <p id="description"></p>
+        <details id="scoreMatch">
+          <summary>Original run · check against the recording</summary>
+          <div id="soccerResults"></div>
+          <p>
+            Mean distance from 20 manually marked player centers on the 1280 ×
+            720 image. The stationary comparison leaves each player in place.
+            Two officials are excluded. This is one play. Choose a time to see
+            prediction errors in red.
+          </p>
+        </details>
+      </div>
+      <article style="margin-top: 18px">
+        <h2>Try another game</h2>
+        <button id="liveDemo" class="primary">Open automatic tracking</button>
+      </article>
+      <article style="margin-top: 18px">
+        <h2>Held-out test · tennis</h2>
+        <p>
+          Two players per clip, six clips, three horizons. Starting positions
+          were marked by hand. Forecasts were locked before later frames were
+          labeled.
+        </p>
+        <div id="auditScores"></div>
+        <details>
+          <summary>Method and prediction fingerprint</summary>
+          <p id="fingerprint"></p>
+          <div id="byClip"></div>
+        </details>
+      </article>
+    </section>
+    <section id="pool">
+      <div class="tag">01 &nbsp; / &nbsp; Pool · first contact</div>
+      <h1>Call the shot.</h1>
+      <p>
+        Pick the first object ball and its pocket. Watch the forecast change as
+        new frames arrive.
+      </p>
+      <div class="tools">
+        <select id="sample" aria-label="Pool sample"></select
+        ><label class="file"
+          >＋ Upload video<input
+            type="file"
+            id="file"
+            accept="video/*"
+            hidden /></label
+        ><small id="size"></small>
+      </div>
+      <div class="layout">
+        <article>
+          <div class="row">
+            <small id="phase">At the strike</small><small id="stamp"></small>
+          </div>
+          <video id="real" playsinline muted hidden></video
+          ><canvas id="table" style="margin: 12px 0"></canvas>
+          <div class="tools">
+            <button id="lock" class="primary">Lock my call</button
+            ><button id="reveal" hidden>Play reality</button
+            ><button id="reset">Reset</button
+            ><select id="speed" aria-label="Playback speed">
+              <option value=".5">½ speed</option>
+              <option value="1">1× speed</option>
+              <option value=".2">⅕ speed</option>
+            </select>
+          </div>
+          <div id="legend" class="notice"></div>
+          <details>
+            <summary>Calibration &amp; start point</summary>
+            <p>
+              Choose four cushion corners in the video, or reuse the outline.
+              Set the long side and a time when the balls are still. Analysis
+              checks the next 15 seconds.
+            </p>
+            <div class="tools">
+              <button id="mark">Mark corners</button
+              ><select id="mode">
+                <option value="auto">Auto</option>
+                <option value="wide">Long top edge</option>
+                <option value="long">Short top edge</option></select
+              ><button id="adjust">Recheck</button>
+            </div>
+            <div class="row">
+              Start
+              <input
+                aria-label="Start time"
+                type="range"
+                id="time"
+                min="0"
+                step=".04"
+                value="0"
+              /><span id="startText">0 s</span>
+            </div>
+          </details>
+        </article>
+        <aside>
+          <article id="call"></article>
+          <article id="branch" hidden style="margin-top: 14px">
+            <h2>Second chance</h2>
+            <div class="row">
+              Aim
+              <input
+                type="range"
+                id="angle"
+                min="-10"
+                max="10"
+                step=".25"
+                value="0"
+                aria-label="Change aim"
+              /><b id="angleVal">0°</b>
+            </div>
+            <div class="row">
+              Speed
+              <input
+                aria-label="Change speed"
+                id="power"
+                type="range"
+                min="40"
+                max="160"
+                value="100"
+              /><b id="powerVal">100%</b>
+            </div>
+            <p id="hypo"></p>
+            <small>Hypothetical · straight paths only</small>
+          </article>
+        </aside>
+      </div>
+      <div id="compare" hidden class="panel">
+        <div class="row">
+          <h2>FastPAN2 vs. the camera</h2>
+          <button id="both">Replay together</button>
+        </div>
+        <div id="panNote"></div>
+        <div class="pair">
+          <div>
+            <small>FastPAN2 · simulated</small
+            ><video id="ai" controls muted playsinline></video>
+          </div>
+          <div>
+            <small>Camera · recorded</small
+            ><video id="truth" controls muted playsinline></video>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="motion" hidden>
+      <div class="tag">02 &nbsp; / &nbsp; Pool → cricket</div>
+      <h1>Can pool motion predict cricket?</h1>
+      <p>
+        Two ball locations start the tracker. Each forecast is made before the
+        next sampled frame is read.
+      </p>
+      <div class="tools">
+        <select id="delivery" aria-label="Delivery"></select>
+        <button
+          onclick="
+            nav('auto');
+            $('autoFile').click();
+          "
+        >
+          ＋ Track another video</button
+        ><input type="file" hidden id="sportFile" /><button
+          class="primary"
+          id="run"
+        >
+          Run at 1×</button
+        ><button id="slow">Inspect at ⅛×</button>
+      </div>
+      <div id="seed" class="panel" hidden>
+        <p>
+          Find the moving ball. Click its center in two frames. Use a fixed
+          camera with a clearly visible ball.
+        </p>
+        <div class="tools">
+          <input
+            type="range"
+            id="frame"
+            min="0"
+            value="0"
+            aria-label="Frame"
+          /><span id="frameVal"></span
+          ><label
+            >Stride
+            <input id="gap" type="number" min="1" max="10" value="2" /></label
+          ><label
+            >Radius in original pixels
+            <input
+              type="number"
+              id="radius"
+              min="2"
+              max="100"
+              value="8" /></label
+          ><button id="redoseed">Mark again</button
+          ><button id="paidW" disabled>
+            Send frame to FastPAN2 · paid run
+          </button>
+        </div>
+      </div>
+      <div class="layout">
+        <article>
+          <canvas id="field"></canvas>
+          <div class="tools">
+            <span class="green">● Tracked</span
+            ><span class="blue">○ Forecast due now</span
+            ><span class="orange">＋ Next forecast</span>
+          </div>
+          <div id="mtip" class="notice"></div>
+        </article>
+        <aside>
+          <article>
+            <h2 id="mhead">Delivery</h2>
+            <div id="mstats"></div>
+            <label
+              ><input id="zoom" type="checkbox" checked />Magnify ball
+              area</label
+            >
+          </article>
+        </aside>
+      </div>
+      <article id="mreview" hidden>
+        <h2>Frame review</h2>
+        <div class="row">
+          <button id="back">Previous</button
+          ><input
+            aria-label="Review forecast"
+            id="scrub"
+            type="range"
+            min="2"
+            value="2"
+          /><button id="next">Next</button>
+        </div>
+        <p id="reviewNote"></p>
+        <div id="mrows" class="scroll"></div>
+      </article>
+      <div id="mpan" hidden class="panel" style="margin-top: 16px">
+        <h2>FastPAN2 continuation</h2>
+        <p>
+          Separate five-second simulation from the second marked frame. No live
+          inference or position scores from this video.
+        </p>
+        <video id="mvideo" controls playsinline muted></video>
+      </div>
+    </section>
+    <section id="world" hidden>
+      <div class="tag">04 &nbsp; / &nbsp; World model benchmark</div>
+      <h1>How far ahead can it see?</h1>
+      <p>
+        FastPAN2 gets one frame and a motion prompt. We locate the ball in its
+        generated video, then compare the forecast with the camera.
+      </p>
+      <div class="tools">
+        <select id="clipW" aria-label="Clip"></select
+        ><select id="timeW" aria-label="Look ahead"></select
+        ><button id="uploadW">Test a new clip</button
+        ><a id="videoW">Watch generation ↗</a>
+      </div>
+      <article>
+        <div class="pair">
+          <div>
+            <small>FastPAN2 · generated</small
+            ><canvas id="predW" width="960" height="540"></canvas>
+          </div>
+          <div>
+            <small>Camera · observed</small
+            ><canvas id="realW" width="960" height="540"></canvas>
+          </div>
+        </div>
+        <div class="tools">
+          <span class="green">○ FastPAN2</span
+          ><span class="blue">○ Constant velocity</span
+          ><span class="orange">○ Blend</span><span>＋ Actual center</span>
+        </div>
+        <p id="hintW"></p>
+        <div id="metricW" class="metrics"></div>
+        <details>
+          <summary>Inspect the input and timing</summary>
+          <p id="promptW"></p>
+          <img style="max-width: 100%" id="seedW" alt="Input frame" />
+        </details>
+      </article>
+      <article style="margin-top: 18px">
+        <div class="row">
+          <h2>Forecast error</h2>
+          <select id="groupW" aria-label="Filter results"></select>
+        </div>
+        <p>
+          Mean distance to the ball as a percentage of the 960 px canvas width.
+          Lower is better. A hit lands within one initial ball diameter.
+        </p>
+        <div id="scoresW"></div>
+        <p>
+          Blend averages FastPAN2 and constant velocity. Slowdown averages the
+          starting point and constant velocity. Both use the same boundary
+          limits. A missing FastPAN2 match falls back to velocity in the blend.
+        </p>
+        <p>
+          Seven basketball clips share a setup. Soccer and pool have one clip
+          each. Two rolling-ball controls test motion outside a match. Manual
+          labels are approximate. A template match can follow the wrong object,
+          particularly on turf.
+        </p>
+      </article>
+    </section>
+    <section id="score" hidden>
+      <div class="tag">03 &nbsp; / &nbsp; Evaluation</div>
+      <h1>What held up?</h1>
+      <div id="report"></div>
+    </section>
+    <footer>
+      Foresight &nbsp; / &nbsp; Local research demo · Only a requested FastPAN2
+      run sends a frame to Reactor. Test footage is for review.
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      hide = (id, v = true) => ($(id).hidden = v),
+      html = (id, v) => ($(id).innerHTML = v),
+      txt = (id, v) => ($(id).textContent = v),
+      click = (id, f) => ($(id).onclick = f);
+    const opts = (arr) =>
+        arr
+          .map(([v, t]) => '<option value="' + v + '">' + t + "</option>")
+          .join(""),
+      metric = (t, v) =>
+        "<div><small>" +
+        t +
+        '</small><strong class="stat">' +
+        v +
+        "</strong></div>",
+      item = (t, v) =>
+        '<div class="item"><small>' + t + "</small>" + v + "</div>";
+    const fmt = (x, d = 2) => x.toFixed(d),
+      pct = (e, n) => (n ? fmt((100 * e) / n, 1) + "%" : "—"),
+      dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    window.onunhandledrejection = (e) => txt("err", e.reason.message);
+    async function post(url, data) {
+      txt("err", "");
+      let r = await fetch(url, {
+        method: "POST",
+        headers: {
+          "X-Foresight": "local",
+          ...(!(data instanceof FormData) && {
+            "Content-Type": "application/json",
+          }),
+        },
+        body: data instanceof FormData ? data : JSON.stringify(data),
+      });
+      if (!r.ok) throw Error("Request failed. Check the clip or service.");
+      return r.json();
+    }
+    let all,
+      cr,
+      baseline,
+      r,
+      locked = false,
+      started = false,
+      done = false,
+      selected,
+      which,
+      points = null,
+      variation,
+      at = 0;
+    function nav(n) {
+      if (n !== "pitch") {
+        stopPitch();
+      }
+      for (let id of ["pool", "motion", "score", "world", "pitch", "auto"]) {
+        hide(id, id !== n);
+        $(id + "Nav").classList.toggle("on", id === n);
+      }
+      document.querySelectorAll("video").forEach((v) => v.pause());
+      txt("err", "");
+      location.hash = n;
+      if (n === "auto") {
+        openAuto("sample");
+        autoScores();
+        loadTrial();
+        jointReport();
+        rematchReport();
+      } else stopAuto();
+    }
+    for (let id of ["pool", "motion", "score", "world", "pitch", "auto"])
+      click(id + "Nav", () => nav(id));
+    let real = $("real"),
+      canvas = $("table"),
+      ctx = canvas.getContext("2d");
+    const pocket = (a, i) =>
+      i == null
+        ? "Unscored"
+        : i < 0
+          ? "No pocket"
+          : [
+              "Corner A",
+              "Corner B",
+              "Corner C",
+              "Corner D",
+              a.size?.[0] > 400 ? "Top side" : "Left side",
+              a.size?.[0] > 400 ? "Bottom side" : "Right side",
+            ][i];
+    function draw(c, p, rad, col, text) {
+      c.beginPath();
+      c.arc(...p, rad, 0, 2 * Math.PI);
+      c.strokeStyle = col;
+      c.lineWidth = 2;
+      c.stroke();
+      if (text) {
+        c.font = "bold 15px Arial";
+        c.fillStyle = col;
+        c.fillText(
+          text,
+          Math.max(3, Math.min(c.canvas.width - 25, p[0] + 10)),
+          Math.max(p[1] - 10, 18),
+        );
+      }
+    }
+    function line(c, a, b, col) {
+      c.beginPath();
+      c.moveTo(...a);
+      c.lineTo(...b);
+      c.strokeStyle = col;
+      c.lineWidth = 2.5;
+      c.stroke();
+    }
+    function project(z) {
+      let [a, b, c, d] = r.corners,
+        u = z[0] / r.size[0],
+        v = z[1] / r.size[1],
+        rx = a[0] - b[0] + c[0] - d[0],
+        ry = a[1] - b[1] + c[1] - d[1],
+        dx = b[0] - c[0],
+        dy = b[1] - c[1],
+        ex = d[0] - c[0],
+        ey = d[1] - c[1],
+        det = dx * ey - ex * dy,
+        g = (rx * ey - ex * ry) / det,
+        h = (dx * ry - rx * dy) / det;
+      return [0, 1].map(
+        (i) =>
+          (a[i] * (1 - u - v) + b[i] * u * (1 + g) + d[i] * v * (1 + h)) /
+          (1 + g * u + h * v),
+      );
+    }
+    const loc = (z) => [
+        (z[0] * canvas.width) / r.width,
+        (z[1] * canvas.height) / r.height,
+      ],
+      map = (z) => loc(project(z));
+    function current() {
+      return (
+        r.updates
+          ?.filter((x) => started && x.frame <= real.currentTime * r.fps + 0.01)
+          .at(-1) || r.pred
+      );
+    }
+    function redraw() {
+      if (real.readyState < 2) return;
+      ctx.drawImage(real, 0, 0, canvas.width, canvas.height);
+      txt("stamp", fmt(real.currentTime) + " s");
+      if (points) {
+        points.forEach((p, i) =>
+          draw(ctx, loc(p), 8, "#c6fa68", String(i + 1)),
+        );
+        return;
+      }
+      if (!r.pockets) return;
+      if (!started) {
+        r.corners.forEach((z, i) => {
+          line(ctx, loc(z), loc(r.corners[(i + 1) % 4]), "#ffffff66");
+          draw(ctx, loc(z), 9, "white", "ABCD"[i]);
+        });
+        r.targets.forEach((p, i) =>
+          draw(
+            ctx,
+            map(p),
+            11,
+            i === selected ? "#c6fa68" : "#ffffff91",
+            locked ? "" : String(i + 1),
+          ),
+        );
+      }
+      let a = variation === undefined ? current() : variation;
+      if (locked && a) {
+        let p = r.targets[a.target];
+        draw(ctx, map(p), 15, "#c6fa68");
+        if (!started || variation !== undefined) {
+          line(ctx, map(r.start), map(a.contact), "#c6fa68");
+          line(
+            ctx,
+            map(p),
+            map(p.map((x, i) => x + 105 * a.direction[i])),
+            "#76d5ff",
+          );
+        }
+        if (a.pocket >= 0)
+          draw(ctx, map(r.pockets[a.pocket]), 18, "#c6fa68", "◎");
+      }
+      if (started && !done) {
+        let t = r.positions
+          ?.filter((x) => x[0] <= real.currentTime * r.fps)
+          .at(-1);
+        if (t && real.currentTime * r.fps - t[0] < 2)
+          draw(ctx, map(t.slice(1)), 12, "#76d5ff");
+      }
+    }
+    function load(a) {
+      r = a;
+      locked = started = done = false;
+      points = null;
+      variation = undefined;
+      selected = null;
+      which = -1;
+      at = (a.frame || 0) / a.fps;
+      canvas.width = 960;
+      canvas.height = Math.round((960 * a.height) / a.width);
+      real.pause();
+      real.onloadedmetadata = () => {
+        real.currentTime = at;
+        $("time").max = Math.max(0, real.duration - 0.1);
+      };
+      real.onseeked = redraw;
+      real.onloadeddata = redraw;
+      real.src = "/video/" + r.name + "/real";
+      txt("size", r.width + " × " + r.height + " · " + fmt(r.fps, 1) + " fps");
+      $("angle").value = 0;
+      $("power").value = 100;
+      txt("hypo", "Change the angle to test another route.");
+      txt("angleVal", "0°");
+      txt("powerVal", "100%");
+      $("time").value = 0;
+      txt("startText", "0 s");
+      txt("mark", "Mark corners");
+      $("ai").pause();
+      $("truth").pause();
+      refresh();
+    }
+    function desc(a) {
+      return a
+        ? "Ball " + (a.target + 1) + " · " + pocket(r, a.pocket)
+        : "No call";
+    }
+    function refresh() {
+      hide("compare", !locked);
+      hide("branch", !locked || !r.frame || (started && !done));
+      hide("lock", locked);
+      hide("reveal", !locked);
+      txt(
+        "phase",
+        done
+          ? "Final result"
+          : started
+            ? "Observing motion"
+            : locked
+              ? "Forecast locked"
+              : "Pick a ball",
+      );
+      txt(
+        "legend",
+        !locked
+          ? "Click a numbered ball to select it. A–D mark the corners."
+          : "Lime marks the target. Blue shows the projected path or measured position.",
+      );
+      if (!locked) {
+        html(
+          "call",
+          "<h2>Your prediction</h2>" +
+            item(
+              "First contact",
+              '<span id="picked">' +
+                (selected == null
+                  ? "Choose a ball or skip"
+                  : "Ball " + (selected + 1)) +
+                "</span>",
+            ) +
+            item(
+              "Pocket",
+              '<select id="pick">' +
+                opts([-1, 0, 1, 2, 3, 4, 5].map((i) => [i, pocket(r, i)])) +
+                "</select>",
+            ) +
+            "<p>" +
+            (r.frame
+              ? "The forecast is sealed at " + fmt(at) + " s."
+              : "No stroke found. Check the corners or select another start time.") +
+            "</p>",
+        );
+        $("pick").value = which;
+        $("pick").onchange = () => (which = +$("pick").value);
+        return;
+      }
+      let a = current(),
+        lab = r.actual;
+      let lines =
+        item(
+          "Your call",
+          selected == null
+            ? "Skipped"
+            : "Ball " + (selected + 1) + " · " + pocket(r, which),
+        ) + item("Original geometry · " + fmt(at) + " s", desc(r.pred));
+      if (started)
+        lines += item(
+          a?.phase || "Latest forecast",
+          "<b>" +
+            desc(a) +
+            "</b>" +
+            (a?.frame ? " at " + fmt(a.frame / r.fps) + " s" : ""),
+        );
+      if (done) {
+        lines += item(
+          "Next-frame cue error",
+          r.stepError == null
+            ? "Unscored"
+            : fmt(r.stepError) + "% of table length",
+        );
+        if (lab) {
+          let wrong = (x) => x?.pocket !== lab.pocket;
+          lines +=
+            item("Verified result", lab.ball + " · " + pocket(r, lab.pocket)) +
+            item(
+              "Pocket · initial → latest",
+              (wrong(r.pred) ? "Miss" : "Correct") +
+                " → " +
+                (wrong(a) ? "Miss" : "Correct"),
+            );
+          if (selected != null)
+            lines += item(
+              "Your score",
+              (selected === r.pred.target ? 1 : 0) +
+                (which === lab.pocket ? 1 : 0) +
+                " / 2",
+            );
+        } else
+          lines +=
+            item(
+              "Video evidence",
+              (r.detected == null
+                ? "Contact unclear"
+                : "Estimated contact · ball " + (r.detected + 1)) +
+                "<br>" +
+                (r.nearPocket == null
+                  ? "Pocket unverified"
+                  : "Tracked near " + pocket(r, r.nearPocket)),
+            ) +
+            '<p>Confirm the result below to measure errors.</p><select id="obs">' +
+            opts([
+              [-2, "Select observed ball"],
+              ...r.targets.map((_, i) => [i, "Ball " + (i + 1)]),
+            ]) +
+            '</select><select id="pot">' +
+            opts([-1, 0, 1, 2, 3, 4, 5].map((i) => [i, pocket(r, i)])) +
+            '</select><button id="verify">Score</button><p id="grade"></p>';
+      }
+      html("call", "<h2>Shot review</h2>" + lines);
+      if ($("verify"))
+        click("verify", () =>
+          txt(
+            "grade",
+            !r.pred || +$("obs").value < 0
+              ? "Unscored"
+              : Number(r.pred.target !== +$("obs").value) +
+                  Number(r.pred.pocket !== +$("pot").value) +
+                  " / 2 initial errors",
+          ),
+        );
+      if (done) txt("reveal", "Replay shot");
+      else txt("reveal", "Play reality");
+    }
+    const pos = (c, e) => [
+      e.offsetX / c.clientWidth,
+      e.offsetY / c.clientHeight,
+    ];
+    canvas.onclick = (e) => {
+      let [x, y] = pos(canvas, e);
+      if (points) {
+        if (points.length < 4) points.push([x * r.width, y * r.height]);
+        txt(
+          "mark",
+          points.length === 4
+            ? "Ready · redo"
+            : "Corner " + (points.length + 1),
+        );
+        redraw();
+        return;
+      }
+      if (locked || !r.targets.length) return;
+      let ds = r.targets.map((z) =>
+        dist(map(z), [x * canvas.width, y * canvas.height]),
+      );
+      selected = ds.indexOf(Math.min(...ds));
+      refresh();
+      redraw();
+    };
+    click("mark", () => {
+      points = [];
+      txt("mark", "Corner 1");
+      txt(
+        "legend",
+        "Click top left, top right, bottom right and bottom left. Then recheck.",
+      );
+    });
+    $("time").oninput = (e) => {
+      real.pause();
+      real.currentTime = +e.target.value;
+      txt("startText", e.target.value + " s");
+    };
+    click("adjust", async () => {
+      if ((points || r.corners)?.length !== 4)
+        throw Error("Mark the four corners first.");
+      load(
+        await post("/adjust/" + r.name, {
+          corners: points || r.corners,
+          mode: $("mode").value,
+          offset: Math.round(+$("time").value * r.fps),
+        }),
+      );
+    });
+    function uploader(id, url, cb) {
+      $(id).onchange = async (e) => {
+        let f = e.target.files[0];
+        if (!f) return;
+        let data = new FormData();
+        data.append("file", f);
+        e.target.value = "";
+        e.target.disabled = true;
+        try {
+          let request = post(url, data);
+          txt("err", "Reading video…");
+          let result = await request;
+          txt("err", "");
+          await cb(result);
+        } finally {
+          e.target.disabled = false;
+        }
+      };
+    }
+    uploader("file", "/upload", (a) => {
+      $("sample").value = "";
+      load(a);
+    });
+    $("sample").onchange = (e) =>
+      load(all.find((x) => x.name === e.target.value));
+    click("reset", () => load(r));
+    const ai = $("ai"),
+      truth = $("truth");
+    function compare() {
+      hide("ai", !r.pan);
+      hide("both", !r.pan || !done);
+      hide("truth", !done);
+      if (r.pan) {
+        ai.src = "/video/" + r.name + "/pan";
+        txt(
+          "panNote",
+          r.sim
+            ? "Cue position error at +0.5 s and +1.5 s · " +
+                r.sim.errors.join("% and ") +
+                "% of frame width"
+            : "Simulated continuation · unscored",
+        );
+      } else if (r.frame) {
+        html(
+          "panNote",
+          '<button id="render">Send frame to Reactor · paid FastPAN2 run</button>',
+        );
+        click("render", async (e) => {
+          e.target.disabled = true;
+          try {
+            r = await post("/pan/" + r.name, {});
+            compare();
+          } finally {
+            e.target.disabled = false;
+          }
+        });
+      } else txt("panNote", "No starting frame for FastPAN2.");
+    }
+    click("lock", () => {
+      points = null;
+      locked = true;
+      real.currentTime = at;
+      truth.src = real.src;
+      truth.onloadedmetadata = () => (truth.currentTime = at);
+      compare();
+      refresh();
+      redraw();
+    });
+    click("both", () => {
+      ai.currentTime = 0;
+      truth.currentTime = at;
+      ai.play();
+      truth.play();
+    });
+    let playback = 0;
+    click("reveal", async () => {
+      let id = ++playback;
+      variation = undefined;
+      $("angle").value = 0;
+      $("power").value = 100;
+      txt("angleVal", "0°");
+      txt("powerVal", "100%");
+      txt("hypo", "Change the angle to test another route.");
+      started = true;
+      done = false;
+      real.currentTime = at;
+      real.playbackRate = +$("speed").value;
+      refresh();
+      hide("truth");
+      hide("both");
+      await real.play();
+      let last = null;
+      function tick() {
+        if (id !== playback || !started) return;
+        if (real.ended || real.currentTime >= at + 4) {
+          real.pause();
+          done = true;
+          refresh();
+          hide("truth", false);
+          hide("both", !r.pan);
+          redraw();
+          return;
+        }
+        if (real.paused) return;
+        if (last !== current()) {
+          last = current();
+          refresh();
+        }
+        redraw();
+        requestAnimationFrame(tick);
+      }
+      tick();
+    });
+    $("speed").onchange = (e) => (real.playbackRate = +e.target.value);
+    let branchId = 0;
+    $("angle").oninput = $("power").oninput = async () => {
+      let id = ++branchId,
+        angle = +$("angle").value,
+        speed = +$("power").value,
+        shot = r;
+      txt("angleVal", angle + "°");
+      txt("powerVal", speed + "%");
+      let v = await post("/angle/" + r.name, { angle });
+      if (id !== branchId || shot !== r || !locked) return;
+      real.pause();
+      real.currentTime = at;
+      variation = v;
+      txt(
+        "hypo",
+        v
+          ? desc(v) +
+              " · estimated contact in " +
+              fmt(
+                ((dist(v.contact, r.start) / dist(r.start, r.pt) / r.fps) *
+                  100) /
+                  speed,
+              ) +
+              " s"
+          : "No direct hit at this angle.",
+      );
+      redraw();
+    };
+    const field = $("field"),
+      c = field.getContext("2d");
+    let firstDraw,
+      lastDraw,
+      sport,
+      code,
+      custom,
+      seeds,
+      marks,
+      frames,
+      index,
+      busy = false,
+      viewID = 0;
+    function controls() {
+      for (let id of ["run", "slow", "paidW"])
+        $(id).disabled = busy || (custom && seeds.length < 2);
+      for (let id of [
+        "delivery",
+        "sportFile",
+        "frame",
+        "gap",
+        "radius",
+        "redoseed",
+      ])
+        $(id).disabled = busy;
+    }
+    async function display(m) {
+      let token = ++viewID,
+        img = new Image();
+      img.src = "data:image/jpeg;base64," + m.image;
+      await img.decode();
+      if (token !== viewID) return;
+      let w = sport.width,
+        h = sport.height,
+        scale = $("zoom").checked && !custom ? 3 : 1;
+      let anchor = sport.labels?.[Math.floor(sport.labels.length / 2)] || [
+        0, 0,
+      ];
+      let offset = anchor.map((a, i) =>
+        Math.max(0, Math.min(1 - 1 / scale, a / (i ? h : w) - 0.5 / scale)),
+      );
+      field.width = 960;
+      field.height = Math.round((960 * h) / w);
+      c.drawImage(
+        img,
+        offset[0] * img.width,
+        offset[1] * img.height,
+        img.width / scale,
+        img.height / scale,
+        0,
+        0,
+        field.width,
+        field.height,
+      );
+      let p = (z) => [
+        (z[0] / w - offset[0]) * 960 * scale,
+        (z[1] / h - offset[1]) * field.height * scale,
+      ];
+      if (m.xy) draw(c, p(m.xy), 12, "#c6fa68");
+      if (m.prior) draw(c, p(m.prior), 18, "#76d5ff");
+      if (m.prediction) {
+        let [x, y] = p(m.prediction);
+        line(c, [x - 8, y], [x + 8, y], "#ffb890");
+        line(c, [x, y - 8], [x, y + 8], "#ffb890");
+      }
+      if (m.index >= 2 && marks[m.index])
+        draw(c, p(marks[m.index]), 5, "white");
+    }
+    async function still() {
+      let j = custom
+        ? +$("frame").value + (seeds.length ? +$("gap").value : 0)
+        : sport.start;
+      txt("frameVal", "Frame " + j);
+      let f = await (await fetch("/frame/" + code + "/" + j)).json();
+      await display({ ...f, xy: seeds.at(-1) });
+    }
+    async function setupSport(n, data) {
+      code = n;
+      custom = !!data;
+      sport = data || cr.data[n];
+      seeds = [];
+      marks = custom ? [] : sport.labels.slice();
+      frames = [];
+      index = 0;
+      hide("seed", !custom);
+      hide("mreview");
+      $("zoom").disabled = custom;
+      $("frame").max = Math.max(0, (sport.frames || 1) - 1 - +$("gap").value);
+      if (custom)
+        $("frame").value = Math.min(+$("frame").value, +$("frame").max);
+      txt("mhead", custom ? "Your clip" : "Delivery " + n);
+      html(
+        "mstats",
+        item("Video", sport.width + " × " + sport.height) +
+          item("Pool motion coefficient", fmt(cr.weights.gain, 4)) +
+          item(
+            "Starting points",
+            custom ? "Click the ball twice" : "2 manual marks",
+          ),
+      );
+      txt(
+        "mtip",
+        custom
+          ? "Click the ball in frame one."
+          : "Run once at match speed, then step through each call. White dots show manual reference marks.",
+      );
+      let has = ["43", "52"].includes(n);
+      hide("mpan", !has);
+      $("mvideo").pause();
+      if (has) $("mvideo").src = "/cricket/" + n;
+      controls();
+      await still();
+    }
+    $("delivery").onchange = (e) => setupSport(e.target.value);
+    uploader("sportFile", "/motionfile", (a) => {
+      $("delivery").value = "";
+      $("frame").value = 0;
+      return setupSport(a.name, a);
+    });
+    $("gap").onchange =
+      $("frame").onchange =
+      $("redoseed").onclick =
+        () => setupSport(code, sport);
+    field.onclick = async (e) => {
+      if (!custom || busy) return;
+      let [x, y] = pos(field, e),
+        z = [x * sport.width, y * sport.height];
+      if (seeds.length < 2) {
+        seeds.push(z);
+        await still();
+        controls();
+        txt(
+          "mtip",
+          seeds.length === 1
+            ? "Click the ball again in the next frame."
+            : "Ready to run. After replay, click the actual ball to score each frame.",
+        );
+      } else if (frames[index] && index >= 2) {
+        marks[index] = z;
+        review(index);
+      }
+    };
+    const table = (headers, rows) =>
+      '<div class="scroll"><table><thead><tr>' +
+      headers.map((h) => "<th>" + h + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows
+        .map(
+          (row) =>
+            "<tr>" + row.map((x) => "<td>" + x + "</td>").join("") + "</tr>",
+        )
+        .join("") +
+      "</tbody></table></div>";
+    function result(m) {
+      if (!m.prior) return "No call";
+      if (!marks[m.index]) return "Unscored";
+      return dist(m.prior, marks[m.index]) <= 2 * sport.radius ? "Hit" : "Miss";
+    }
+    function stats() {
+      let due = frames.slice(2),
+        calls = due.filter((m) => m.prior),
+        scored = calls.filter((m) => marks[m.index]),
+        hits = scored.filter((m) => result(m) === "Hit").length;
+      let elapsed = frames.at(-1).ts - frames[1]?.ts;
+      html(
+        "mstats",
+        '<div class="metrics">' +
+          metric("Calls / windows", calls.length + " / " + due.length) +
+          metric(
+            "Calls / video sec",
+            elapsed ? fmt(calls.length / elapsed, 1) : "—",
+          ) +
+          metric("Within diameter", hits + " / " + scored.length) +
+          metric("Miss rate", pct(scored.length - hits, scored.length)) +
+          "</div>" +
+          item(
+            "Calls / wall sec",
+            due.length && lastDraw > firstDraw
+              ? fmt((calls.length * 1000) / (lastDraw - firstDraw), 1)
+              : "—",
+          ) +
+          item("No forecast", due.length - calls.length) +
+          item("Tolerance", 2 * sport.radius + " px") +
+          item(
+            "Scoring",
+            scored.length + " calls checked against manual marks",
+          ),
+      );
+    }
+    function review(i) {
+      index = Math.max(2, Math.min(i, frames.length - 1));
+      $("scrub").value = index;
+      let m = frames[index];
+      display(m);
+      stats();
+      txt(
+        "reviewNote",
+        "Frame " +
+          m.frame +
+          " · " +
+          result(m) +
+          " · " +
+          fmt(1000 * (m.ts - frames[index - 1].ts), 0) +
+          " ms ahead" +
+          (custom ? " · Click the actual ball to mark or correct it." : ""),
+      );
+      html(
+        "mrows",
+        table(
+          ["Frame", "Error", "Result", "Compute"],
+          frames
+            .slice(2)
+            .map((a) => [
+              a.frame === m.frame ? "<b>" + a.frame + "</b>" : a.frame,
+              a.prior && marks[a.index]
+                ? fmt(dist(a.prior, marks[a.index]), 1) + " px"
+                : "—",
+              result(a),
+              fmt(a.ms, 1) + " ms",
+            ]),
+        ),
+      );
+    }
+    $("scrub").oninput = (e) => review(+e.target.value);
+    click("back", () => review(index - 1));
+    click("next", () => review(index + 1));
+    $("zoom").onchange = () =>
+      frames.length ? display(frames[index]) : still();
+    async function run(rate) {
+      busy = true;
+      controls();
+      frames = [];
+      hide("mreview");
+      txt("mtip", "Reading frames in order…");
+      try {
+        let res = await fetch("/stream/" + code, {
+          method: "POST",
+          headers: {
+            "X-Foresight": "local",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            rate,
+            start: +$("frame").value,
+            gap: +$("gap").value,
+            radius: custom ? +$("radius").value : sport.radius,
+            seeds,
+          }),
+        });
+        if (!res.ok)
+          throw Error("Check the starting frame, radius and stride.");
+        if (custom) sport.radius = +$("radius").value;
+        let reader = res.body.pipeThrough(new TextDecoderStream()).getReader(),
+          buffer = "";
+        while (true) {
+          let part = await reader.read();
+          if (part.done) break;
+          let lines = (buffer + part.value).split("\n");
+          buffer = lines.pop();
+          for (let l of lines) {
+            let m = JSON.parse(l);
+            frames.push(m);
+            index = m.index;
+            await display(m);
+            lastDraw = performance.now();
+            if (index === 1) firstDraw = lastDraw;
+            stats();
+          }
+        }
+        if (frames.length < 3) throw Error("Too few frames. Start earlier.");
+        txt(
+          "mtip",
+          custom
+            ? "Step through and click the actual ball to score predictions."
+            : "White marks the ball by hand. Blue marks the prediction from the previous step.",
+        );
+        hide("mreview", false);
+        $("scrub").max = frames.length - 1;
+        review(frames.length - 1);
+      } finally {
+        busy = false;
+        controls();
+      }
+    }
+    click("run", () => run(1));
+    click("slow", () => run(0.125));
+    function report() {
+      let calls = all.filter((a) => a.actual),
+        last = (a) => a.updates.at(-1) || a.pred,
+        correct = (f) =>
+          calls.filter((a) => f(a).pocket === a.actual.pocket).length;
+      let rows = Object.values(cr.data).flatMap((a) =>
+        a.rows.map((x) => ({ ...x, rad: a.radius })),
+      );
+      let hit = (a) => a.error != null && a.error <= 2 * a.rad;
+      let made = rows.filter((a) => a.error != null),
+        hits = rows.filter(hit);
+      let sims = all.filter((a) => a.sim),
+        median = (i) =>
+          sims.map((a) => a.sim.errors[i]).sort((a, b) => a - b)[
+            Math.floor(sims.length / 2)
+          ];
+      html(
+        "report",
+        '<article><h2>Pool → cricket</h2><div class="metrics">' +
+          metric("Forecasts", made.length + " / " + rows.length) +
+          metric("Within diameter", hits.length + " / " + made.length) +
+          metric("Miss rate", pct(made.length - hits.length, made.length)) +
+          metric("No forecast", rows.length - made.length) +
+          "</div><p>One coefficient fitted on " +
+          cr.weights.pairs +
+          " pool motion pairs. Six selected deliveries with two starting marks each. The benchmark counts only calls with a following frame.</p>" +
+          table(
+            ["Method", "Within diameter", "Misses", "No forecast"],
+            Object.entries(baseline).map(([n, a]) => [
+              n === "pool_fit" ? "Pool fit" : "Constant speed",
+              a.hits + " / " + a.calls,
+              a.calls - a.hits,
+              a.total - a.calls,
+            ]),
+          ) +
+          "<p>Both use identical starting positions, search and scoring. Each test segment covers less than a second.</p>" +
+          table(
+            [
+              "Delivery",
+              "Windows",
+              "Hits",
+              "Misses",
+              "No forecast",
+              "Diameter",
+            ],
+            Object.entries(cr.data).map(([n, a]) => {
+              let k = a.rows.filter((x) => hit({ ...x, rad: a.radius })).length,
+                b = a.rows.filter((x) => x.error == null).length;
+              return [
+                '<a href="' + a.source + '">' + n + "</a>",
+                a.rows.length,
+                k,
+                a.rows.length - k - b,
+                b,
+                2 * a.radius + " px",
+              ];
+            }),
+          ) +
+          "</article>" +
+          '<article style="margin-top:18px"><h2>Pool · first shot</h2><div class="metrics">' +
+          metric("Coverage", pct(calls.length, all.length)) +
+          metric(
+            "First ball",
+            calls.filter((a) => a.actual.hit).length + " / " + calls.length,
+          ) +
+          metric(
+            "Pocket · initial",
+            correct((a) => a.pred) + " / " + calls.length,
+          ) +
+          metric("Pocket · revised", correct(last) + " / " + calls.length) +
+          "</div><p>Manual review covers the eight initial calls. A correct no-pocket call counts. Later calls can use observed contact.</p>" +
+          table(
+            [
+              "Clip",
+              "Pixels",
+              "Original",
+              "Latest",
+              "Observed",
+              "PAN +0.5 / +1.5 s",
+            ],
+            all.map((a) => [
+              '<a href="' + a.source + '">' + a.name.slice(3) + "</a>",
+              a.width + " × " + a.height,
+              a.pred ? pocket(a, a.pred.pocket) : a.status,
+              a.pred ? pocket(a, last(a).pocket) : "—",
+              a.actual ? pocket(a, a.actual.pocket) : "—",
+              a.sim ? a.sim.errors.join("% / ") + "%" : "—",
+            ]),
+          ) +
+          "<p>FastPAN2 · " +
+          sims.length +
+          " pool clips. Median cue position error was " +
+          median(0) +
+          "% and " +
+          median(1) +
+          "% of frame width. Manual marks include errors from identifying the cue ball.</p></article>",
+      );
+    }
+    let bench = [],
+      wgen = 0;
+    const methods = {
+      basic: "Velocity",
+      pan: "FastPAN2",
+      mix: "Blend",
+      slow: "Slowdown",
+      hold: "Stationary",
+    };
+    const activeW = () => bench[+$("clipW").value];
+    const namesW = (d) =>
+      d.source
+        ? d.sport + " · " + d.name.replace(/\D/g, "")
+        : "Your upload " + d.name.slice(0, 5);
+    function errorW(d, row, k) {
+      let p =
+        k === "slow" ? row.hold.map((x, i) => (x + row.basic[i]) / 2) : row[k];
+      return row.truth && p ? dist(p, row.truth) : null;
+    }
+    function scoresW() {
+      let ds = bench.filter((d) =>
+        $("groupW").value === "all"
+          ? d.source
+          : d.name === $("groupW").value ||
+            (d.source && d.sport === $("groupW").value),
+      );
+      let allRows = ds.flatMap((d) => d.rows.map((row) => ({ d, row }))),
+        valid = allRows.filter((x) => x.row.truth);
+      let summary = (group, label) => [
+        label,
+        group.length,
+        ...Object.keys(methods).map((k) => {
+          let e = group
+            .map((x) => errorW(x.d, x.row, k))
+            .filter((v) => v != null);
+          return e.length
+            ? fmt(e.reduce((a, b) => a + b, 0) / e.length / 9.6) + "%"
+            : "—";
+        }),
+      ];
+      let rows = bench[0].rows.map((r) =>
+        summary(
+          valid.filter((x) => x.row.t === r.t),
+          r.t * 1000 + " ms",
+        ),
+      );
+      rows.push(summary(valid, "All"));
+      for (let mode of ["Hits", "Miss rate", "No call"]) {
+        rows.push([
+          mode,
+          "",
+          ...Object.keys(methods).map((k) => {
+            let made = valid.filter((x) => errorW(x.d, x.row, k) != null),
+              hits = made.filter(
+                (x) => errorW(x.d, x.row, k) <= x.d.radius * 2,
+              ).length;
+            return mode === "Hits"
+              ? hits + " / " + made.length
+              : mode === "Miss rate"
+                ? pct(made.length - hits, made.length)
+                : valid.length - made.length;
+          }),
+        ]);
+      }
+      html(
+        "scoresW",
+        table(["Ahead", "Scored", ...Object.values(methods)], rows) +
+          "<p>" +
+          ds.length +
+          " clips · " +
+          valid.length +
+          " of " +
+          allRows.length +
+          " frames labeled · " +
+          (allRows.length - valid.length) +
+          " unscored</p>",
+      );
+    }
+    async function viewW() {
+      let token = ++wgen,
+        d = activeW(),
+        i = +$("timeW").value,
+        row = d.rows[i],
+        root = "/world/" + d.name + "/";
+      $("videoW").href = root + "output.mp4";
+      $("seedW").src = root + "input.png";
+      txt(
+        "promptW",
+        d.prompt +
+          " Generation took " +
+          fmt(d.seconds) +
+          " s. Camera frame " +
+          (d.timestamps[i] != null
+            ? fmt(d.timestamps[i], 3) + " s"
+            : "unavailable") +
+          " · simulated frame " +
+          fmt(row.panTime, 3) +
+          " s.",
+      );
+      txt(
+        "hintW",
+        !d.source
+          ? "Click the observed ball in each camera frame to score this upload."
+          : row.truth
+            ? "Position error · " + fmt(2 * d.radius, 1) + " px hit tolerance"
+            : "No reliable reference position. Excluded from scoring.",
+      );
+      html(
+        "metricW",
+        Object.entries(methods)
+          .map(([k, label]) => {
+            let e = errorW(d, row, k);
+            return metric(label, e == null ? "—" : fmt(e / 9.6) + "%");
+          })
+          .join(""),
+      );
+      scoresW();
+      await Promise.all(
+        ["real", "pan"].map(async (kind) => {
+          let c = $(kind === "real" ? "realW" : "predW").getContext("2d");
+          c.clearRect(0, 0, 960, 540);
+          if (kind === "real" && d.timestamps[i] == null) return;
+          let im = new Image();
+          im.src = root + kind + i + ".jpg";
+          await im.decode();
+          if (token !== wgen) return;
+          c.drawImage(im, 0, 0);
+          if (row.pan) draw(c, row.pan, Math.max(13, d.radius + 4), "#c6fa68");
+          if (kind === "real") {
+            draw(c, row.basic, 18, "#76d5ff");
+            draw(c, row.mix, 14, "#ffb890");
+            if (row.truth) {
+              let [x, y] = row.truth;
+              line(c, [x - 10, y], [x + 10, y], "white");
+              line(c, [x, y - 10], [x, y + 10], "white");
+            }
+          }
+        }),
+      );
+    }
+    click("realW", (e) => {
+      let d = activeW(),
+        i = +$("timeW").value;
+      if (d.source || d.timestamps[i] == null) return;
+      let [x, y] = pos($("realW"), e);
+      d.rows[i].truth = [960 * x, 540 * y];
+      $("groupW").value = d.name;
+      viewW();
+    });
+    function initW() {
+      html("clipW", opts(bench.map((d, i) => [i, namesW(d)])));
+      html(
+        "timeW",
+        opts(bench[0].rows.map((r, i) => [i, "+" + r.t * 1000 + " ms"])),
+      );
+      $("timeW").value = 2;
+      html(
+        "groupW",
+        opts([
+          ["all", "All test clips"],
+          ...Array.from(
+            new Set(bench.filter((d) => d.source).map((d) => d.sport)),
+          ).map((s) => [s, s]),
+          ...bench.filter((d) => !d.source).map((d) => [d.name, namesW(d)]),
+        ]),
+      );
+      $("clipW").onchange = $("timeW").onchange = viewW;
+      $("groupW").onchange = scoresW;
+    }
+    click("uploadW", () => {
+      nav("auto");
+      $("autoFile").click();
+    });
+    click("paidW", async () => {
+      busy = true;
+      controls();
+      txt("paidW", "Generating…");
+      try {
+        let d = await post("/world/" + code, {
+          start: +$("frame").value,
+          gap: +$("gap").value,
+          radius: +$("radius").value,
+          seeds,
+        });
+        bench.push(d);
+        initW();
+        $("clipW").value = bench.length - 1;
+        $("groupW").value = d.name;
+        nav("world");
+        await viewW();
+      } finally {
+        busy = false;
+        controls();
+        txt("paidW", "Send frame to FastPAN2 · paid run");
+      }
+    });
+
+    const pitch = $("match"),
+      pc = pitch.getContext("2d"),
+      fv = $("future"),
+      rv = $("sourceMatch");
+    let game,
+      scenario,
+      focusId = null,
+      reality = false,
+      anim = 0;
+    const titles = {
+      forecast: "Original forecast",
+      repeat: "Same play · new seed",
+      press: "Defender presses",
+      switch: "Cross-field pass",
+    };
+    const team = (i) =>
+      i === 0
+        ? "#ffa667"
+        : [2, 4, 5, 6, 10, 12, 13, 14, 16, 17].includes(i)
+          ? "#baff63"
+          : i > 20
+            ? "#f1ede0"
+            : "#77dbff";
+    function dot(c, p, color, r = 5) {
+      c.beginPath();
+      c.arc(...p, r, 0, Math.PI * 2);
+      c.fillStyle = color;
+      c.fill();
+      c.strokeStyle = "#151820";
+      c.lineWidth = 1.7;
+      c.stroke();
+    }
+    function pathLine(c, pts, color, w = 3) {
+      if (pts.length < 2) return;
+      c.beginPath();
+      c.moveTo(...pts[0]);
+      for (let p of pts.slice(1)) c.lineTo(...p);
+      c.strokeStyle = color;
+      c.lineWidth = w;
+      c.stroke();
+    }
+    function drawPitch() {
+      const v = reality ? rv : fv;
+      if (!scenario || v.readyState < 2) return;
+      let rows = game.cases[scenario].tracks,
+        i = +$("matchTime").value;
+      pc.drawImage(
+        v,
+        0,
+        (v.videoHeight * 138) / 720,
+        v.videoWidth,
+        (v.videoHeight * 520) / 720,
+        0,
+        0,
+        1280,
+        520,
+      );
+      pc.save();
+      pc.translate(0, -138);
+      let present = 0;
+      for (let j = 0; j < rows[0].length; j++) {
+        let p = rows[i]?.[j];
+        if (p) present++;
+        if (focusId != null && focusId !== j) continue;
+        let color = team(j),
+          pts = rows.map((row) => row[j]).filter(Boolean);
+        pc.setLineDash([]);
+        pathLine(pc, pts.slice(0, i + 1), "#13171c99", 6);
+        pathLine(pc, pts.slice(0, i + 1), color);
+        pc.setLineDash([6, 5]);
+        pathLine(pc, pts.slice(i), color, 3);
+        pc.setLineDash([]);
+        if (p) {
+          dot(pc, p, color, j ? 5 : 8);
+          if (j === 0 || j === focusId)
+            draw(pc, p, 16, color, j ? "P" + j : "Ball");
+        } else {
+          let z = pts.at(-1);
+          if (z) draw(pc, z, 9, "#f0f0f0", "×");
+        }
+      }
+      if (reality && scenario === "forecast" && game.soccer[i]) {
+        game.soccer[i].ref.forEach((z, k) => {
+          if (!z || k > 20 || (focusId != null && focusId !== k)) return;
+          let p = rows[i][k];
+          if (p) pathLine(pc, [p, z], "#ff6767", 3);
+          dot(pc, z, "white", 5);
+        });
+      }
+      pc.restore();
+      txt(
+        "matchCount",
+        present +
+          " / " +
+          rows[0].length +
+          " tracks · " +
+          (rows[i]?.[0] ? "ball tracked" : "ball track lost"),
+      );
+      txt("viewTime", "+" + fmt(i / 24) + " s");
+      txt(
+        "viewLabel",
+        reality
+          ? "Camera · simulated tracks overlaid"
+          : "FastPAN2 · simulated · " + titles[scenario],
+      );
+    }
+    function seekPitch() {
+      let t = +$("matchTime").value / 24;
+      let v = reality ? rv : fv;
+      if (v.readyState >= 1) v.currentTime = t + (reality ? 0.4 : 0);
+      drawPitch();
+    }
+    function stopPitch() {
+      anim++;
+      fv.pause();
+      rv.pause();
+      txt("watch", "Play");
+    }
+    function switchCase(n) {
+      stopPitch();
+      scenario = n;
+      reality = false;
+      txt("truthMatch", "Reveal reality");
+      for (let b of $("choices").children)
+        b.classList.toggle("primary", b.dataset.id === n);
+      fv.src = "/field/" + n;
+      fv.onloadeddata = seekPitch;
+      let m = game.cases[n].meta;
+      txt(
+        "description",
+        "Seed " +
+          m.seed +
+          " · " +
+          fmt(m.seconds, 1) +
+          " s render. " +
+          (n === "forecast"
+            ? "Primary run. "
+            : "Exploratory run, excluded from scoring. ") +
+          "Dashed lines show future motion measured in the simulation. A cross marks a lost track. A prompt can fail to produce the requested action.",
+      );
+    }
+    fv.onseeked = rv.onseeked = drawPitch;
+    click("watch", async () => {
+      let v = reality ? rv : fv;
+      if (!v.paused) {
+        stopPitch();
+        return;
+      }
+      if (+$("matchTime").value === 48) {
+        $("matchTime").value = 0;
+        seekPitch();
+      }
+      let id = ++anim;
+      v.playbackRate = 0.5;
+      await v.play();
+      txt("watch", "Pause");
+      function tick() {
+        if (anim !== id || v.paused) return;
+        let i = Math.min(
+          48,
+          Math.max(0, Math.round((v.currentTime - (reality ? 0.4 : 0)) * 24)),
+        );
+        $("matchTime").value = i;
+        drawPitch();
+        if (i >= 48) stopPitch();
+        else requestAnimationFrame(tick);
+      }
+      tick();
+    });
+    $("matchTime").oninput = () => {
+      stopPitch();
+      seekPitch();
+    };
+    click("truthMatch", () => {
+      stopPitch();
+      reality = !reality;
+      txt("truthMatch", reality ? "Show simulation" : "Reveal reality");
+      seekPitch();
+    });
+    click("everyone", () => {
+      focusId = null;
+      drawPitch();
+    });
+    pitch.onclick = (e) => {
+      let [x, y] = pos(pitch, e),
+        i = +$("matchTime").value,
+        d = game.cases[scenario].tracks[i].map((p) =>
+          p ? dist(p, [x * 1280, y * 520 + 138]) : Infinity,
+        );
+      focusId = d.indexOf(Math.min(...d));
+      drawPitch();
+    };
+    async function startPitch() {
+      game = await (await fetch("/field")).json();
+      for (let n of Object.keys(game.cases)) {
+        let b = document.createElement("button");
+        b.dataset.id = n;
+        b.textContent = titles[n];
+        b.onclick = () => switchCase(n);
+        $("choices").append(b);
+      }
+      switchCase("forecast");
+      let meanError = (arr) => {
+        let e = arr.slice(1, 21).filter((v) => v != null);
+        return fmt(e.reduce((a, b) => a + b, 0) / e.length, 1) + " px";
+      };
+      html(
+        "soccerResults",
+        table(
+          ["Ahead", "Players · PAN", "Players · stationary", "Ball · PAN"],
+          Object.entries(game.soccer).map(([j, x]) => [
+            '<button id="jump' + j + '">' + fmt(+j / 24, 1) + " s</button>",
+            meanError(x.pan),
+            meanError(x.stationary),
+            x.pan[0] == null ? "Lost" : fmt(x.pan[0], 1) + " px",
+          ]),
+        ),
+      );
+      for (let j of Object.keys(game.soccer))
+        click("jump" + j, () => {
+          switchCase("forecast");
+          reality = true;
+          focusId = null;
+          txt("truthMatch", "Show simulation");
+          $("matchTime").value = j;
+          seekPitch();
+          pitch.scrollIntoView({ block: "center" });
+        });
+      let a = game.audit,
+        methods = ["velocity", "student", "hold"];
+      function summarize(label, rows) {
+        return [
+          label,
+          rows.length,
+          ...methods.map((k) => {
+            let hits = rows.filter((r) => r[k] <= a.tolerance).length;
+            return (
+              fmt(rows.reduce((s, r) => s + r[k], 0) / rows.length) +
+              " px · " +
+              hits +
+              "/" +
+              rows.length
+            );
+          }),
+        ];
+      }
+      let heads = ["Ahead", "Calls", "Velocity", "PAN-derived", "Stationary"];
+      html(
+        "auditScores",
+        table(heads, [
+          ...[0.25, 0.5, 1].map((t) =>
+            summarize(
+              t * 1000 + " ms",
+              a.errors.filter((r) => r.t === t),
+            ),
+          ),
+          summarize("All", a.errors),
+          [
+            "Miss rate",
+            "",
+            ...methods.map((k) =>
+              pct(
+                a.errors.filter((r) => r[k] > a.tolerance).length,
+                a.errors.length,
+              ),
+            ),
+          ],
+        ]) +
+          "<p>Mean center error and hits within 8 px on a 400 × 224 grid. All 36 predictions count.</p>",
+      );
+      html(
+        "byClip",
+        table(
+          ["Clip", ...heads.slice(1)],
+          Array.from(new Set(a.errors.map((x) => x.clip))).map((n) =>
+            summarize(
+              n,
+              a.errors.filter((r) => r.clip === n),
+            ),
+          ),
+        ),
+      );
+      txt(
+        "fingerprint",
+        "The local predictor multiplies velocity by four horizon-specific factors learned from 11 FastPAN2 clips. No tennis labels entered the fit. Human reference points are approximate. Adjacent frames share the same play. The original model’s training history is unknown. SHA-256 " +
+          a.lock,
+      );
+      $("fingerprint").style.overflowWrap = "anywhere";
+    }
+    const av = $("autoVideo"),
+      view = $("autoCanvas"),
+      vc = view.getContext("2d"),
+      buf = document.createElement("canvas");
+    buf.width = 1280;
+    buf.height = 720;
+    const bc = buf.getContext("2d");
+    let aid = 0,
+      autoBlob,
+      autoMode = "sample",
+      autoActive = false,
+      autoReady = false,
+      autoPending = false,
+      autoState;
+    let generating = false;
+    click("autoSim", async () => {
+      if (autoActive || generating || !autoState.last) return;
+      let input = autoState.last;
+      generating = true;
+      $("autoSim").disabled = true;
+      txt("simNote", " Generating…");
+      try {
+        let body = new FormData();
+        body.append("frame", input);
+        let o = autoState.points.find((o) => o.kind === "ball" && o.linear);
+        if (o)
+          body.append(
+            "motion",
+            JSON.stringify([
+              o.x,
+              o.y,
+              (o.linear[0] - o.x) / +$("autoTimeAhead").value,
+              (o.linear[1] - o.y) / +$("autoTimeAhead").value,
+            ]),
+          );
+        let result = await post("/auto/simulate", body);
+        if (input === autoState.last) {
+          $("autoSimulation").src = result.url;
+          hide("autoSimulation", false);
+          txt("simNote", " Generated in " + fmt(result.seconds, 1) + " s");
+        }
+      } finally {
+        generating = false;
+        $("autoSim").disabled = autoActive || !autoState.last;
+        if ($("simNote").textContent.includes("Generating")) txt("simNote", "");
+      }
+    });
+    function paintTelemetry(s, ts, old, checks) {
+      const ball = s.points.find((p) => p.kind === "ball"),
+        prev = old.find((p) => p.kind === "ball"),
+        people = s.points.filter((p) => p.kind === "person");
+      function log(message, tone = "") {
+        s.events.push({ ts, message, tone });
+      }
+      if (!s.samples.length)
+        log("Tracking started · " + people.length + " people");
+      if (prev && !ball) log("Ball lost · forecast suspended", "orange");
+      if (ball && ball.id !== prev?.id)
+        log(
+          (prev ? "Ball track changed" : "Ball acquired") +
+            " · " +
+            (ball.source || "YOLO"),
+          "green",
+        );
+      if (ball?.change) log("Ball velocity changed · reprojected", "orange");
+      if (people.some((p) => p.change) && ts - (s.turn ?? -1) > 0.45) {
+        s.turn = ts;
+        log(
+          "Player motion changed · #" +
+            people
+              .filter((p) => p.change)
+              .map((p) => p.id)
+              .join(", #"),
+        );
+      }
+      let near =
+        ball &&
+        people.find(
+          (p) =>
+            Math.abs(p.x - ball.x) < 0.7 * p.w &&
+            Math.abs(p.y - ball.y) < 0.65 * p.h,
+        );
+      if (near && near.id !== s.near)
+        log("Ball near #" + near.id + " · possible contact", "blue");
+      s.near = near?.id;
+      if (checks.length) {
+        let b = checks.filter((x) => x.kind === "ball"),
+          group = b.length ? b : checks,
+          mean = (k) => group.reduce((a, x) => a + x[k], 0) / group.length;
+        let e = {
+          ts,
+          kind: b.length ? "Ball" : "People",
+          h: mean("h"),
+          l: mean("l"),
+        };
+        s.errors.push(e);
+        if (e.h > 32 && (b.length || ts - (s.missed ?? -1) > 0.65)) {
+          s.missed = ts;
+          log(e.kind + " miss · " + Math.round(e.h) + " px", "orange");
+        }
+      }
+      let spread =
+        ball?.linear && ball.variants
+          ? Math.max(...ball.variants.map((p) => dist(p.at(-1), ball.hybrid)))
+          : null;
+      txt(
+        "cameraInfo",
+        "Camera shift " +
+          s.shift.map((x) => fmt(x, 1)).join(" / ") +
+          " px · " +
+          (spread === null
+            ? "Waiting for a linked ball"
+            : "A 1 px change shifts the endpoint by up to " +
+              fmt(spread, 1) +
+              " px"),
+      );
+      s.samples.push({
+        lagMs: s.lagMs,
+        shift: s.shift,
+        spread,
+        ts,
+        checks,
+        tracks: s.points.map(
+          ({
+            id,
+            x,
+            y,
+            v,
+            kind,
+            source,
+            linear,
+            hybrid,
+            relative,
+            path,
+            variants,
+          }) => ({
+            relative,
+            path,
+            variants,
+            id,
+            x,
+            y,
+            v,
+            kind,
+            source,
+            linear,
+            hybrid,
+          }),
+        ),
+      });
+      frameStats(s, ts);
+      txt(
+        "ballXY",
+        ball ? Math.round(ball.x) + " × " + Math.round(ball.y) : "Searching",
+      );
+      txt(
+        "ballSpeed",
+        ball?.v ? Math.round(Math.hypot(...ball.v)) + " px/s" : "",
+      );
+      txt(
+        "trackStatus",
+        ball
+          ? "#" +
+              ball.id +
+              " · " +
+              (ball.source || "YOLO") +
+              " · " +
+              (ball.linear ? "orange forecast" : "waiting for motion")
+          : "No ball forecast until a track is linked.",
+      );
+      html(
+        "eventLog",
+        s.events
+          .slice(-6)
+          .reverse()
+          .map(
+            (e) =>
+              '<div class="eventRow"><time>' +
+              fmt(e.ts) +
+              's</time><span class="' +
+              e.tone +
+              '">' +
+              e.message +
+              "</span></div>",
+          )
+          .join(""),
+      );
+      function grid(id) {
+        let c = $(id).getContext("2d");
+        c.clearRect(0, 0, 480, 220);
+        c.strokeStyle = "#2b3839";
+        c.lineWidth = 1;
+        for (let x = 0; x < 480; x += 60) c.strokeRect(x, 8, 60, 200);
+        for (let y = 8; y < 208; y += 50) c.strokeRect(0, y, 480, 50);
+        return c;
+      }
+      let map = grid("trailMap"),
+        cx = grid("errorPlot"),
+        scale = ([x, y]) => [x * 0.375, 8 + (y * 200) / 720];
+      for (let p of s.points) {
+        let a = scale([p.x, p.y]),
+          color = p === ball ? "#ffb35e" : "#d7ff80";
+        if (p.tail.length > 1) pathLine(map, p.tail.map(scale), "#869497", 2);
+        if (p.hybrid) pathLine(map, [a, scale(p.hybrid)], color, 3);
+        dot(map, a, color, p === ball ? 8 : 4);
+      }
+      let recent = s.errors.filter((e) => ts - e.ts < 8),
+        kind = recent.some((e) => e.kind === "Ball") ? "Ball" : "People";
+      let pts = recent.filter((e) => e.kind === kind),
+        e = pts.at(-1);
+      txt("errorKey", e ? kind + " · " + fmt(e.ts) + "s" : "Awaiting checks");
+      txt(
+        "errorNow",
+        e ? Math.round(e.h) + " vs " + Math.round(e.l) + " px" : "—",
+      );
+      let max = Math.max(64, ...pts.map((e) => Math.max(e.h, e.l))),
+        y = (v) => 205 - (185 * v) / max;
+      cx.setLineDash([6, 5]);
+      pathLine(
+        cx,
+        [
+          [0, y(32)],
+          [480, y(32)],
+        ],
+        "#ffb35e",
+        2,
+      );
+      cx.setLineDash([]);
+      cx.fillStyle = "#adbcbd";
+      cx.font = "16px Arial";
+      cx.fillText(Math.ceil(max) + " px", 5, 18);
+      for (let [k, col] of [
+        ["l", "#74dfff"],
+        ["h", "#d7ff80"],
+      ]) {
+        let last;
+        for (let p of pts) {
+          let a = [478 - 59 * (ts - p.ts), y(p[k])];
+          if (last && p.ts - last.ts < 0.4) pathLine(cx, [last.a, a], col, 3);
+          dot(cx, a, col, 3);
+          last = { ts: p.ts, a };
+        }
+      }
+    }
+    function frameStats(s, ts) {
+      txt(
+        "sampleStats",
+        (s.samples.length > 3
+          ? fmt((s.samples.length - 1) / (ts - s.samples[0].ts), 1) + " Hz · "
+          : "") +
+          s.samples.length +
+          " measured frames · " +
+          s.bridges +
+          " between updates",
+      );
+      txt(
+        "frameHealth",
+        s.dropped +
+          " skipped · " +
+          s.empty +
+          " without a track · Live errors use later detections, which can drift.",
+      );
+    }
+    function bridge(s, ts, between) {
+      let dt = ts - s.prevTime;
+      let list =
+        dt >= 0 && dt <= 0.2
+          ? s.points
+              .filter((p) => p.v && p.linear)
+              .map((p) => {
+                let dx = p.v[0] * dt,
+                  dy = p.v[1] * dt,
+                  shift = (a) => [a[0] + dx, a[1] + dy];
+                return {
+                  ...p,
+                  x: p.x + dx,
+                  y: p.y + dy,
+                  linear: shift(p.linear),
+                  path: p.path?.map(shift),
+                  variants: p.variants?.map((path) => path.map(shift)),
+                  derived: shift(p.hybrid),
+                };
+              })
+          : [];
+      if (between) {
+        if (list.length) s.bridges++;
+        else s.empty++;
+        frameStats(s, s.prevTime);
+      }
+      overlay(list, av);
+      txt(
+        "autoBadge",
+        list.length
+          ? "Projected · " + Math.round(dt * 1000) + " ms"
+          : "Awaiting track",
+      );
+    }
+    $("branches").onchange = () => {
+      if (!autoActive && autoState?.frozen)
+        overlay(autoState.points, autoState.frozen);
+    };
+    click("saveLog", () => {
+      let {
+        samples,
+        events,
+        errors,
+        dropped,
+        bridges,
+        empty,
+        issued,
+        late,
+        checked,
+      } = autoState;
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            JSON.stringify({
+              revision: $("remLive").value,
+              horizon: +$("autoTimeAhead").value,
+              samples,
+              events,
+              errors,
+              dropped,
+              bridges,
+              empty,
+              issued,
+              late,
+              checked,
+            }),
+          ],
+          { type: "application/json" },
+        ),
+      );
+      a.download = "foresight-session.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    function resetAuto() {
+      txt("cameraInfo", "");
+      for (let key of [
+        "eventLog",
+        "frameHealth",
+        "ballSpeed",
+        "errorKey",
+        "trackStatus",
+      ])
+        txt(key, "");
+      for (let key of ["ballXY", "errorNow", "sampleStats"]) txt(key, "—");
+      for (let key of ["trailMap", "errorPlot"])
+        $(key).getContext("2d").clearRect(0, 0, 480, 220);
+
+      autoState = {
+        points: [],
+        events: [],
+        samples: [],
+        errors: [],
+        bridges: 0,
+        empty: 0,
+        dropped: 0,
+        last: null,
+        prevTime: 0,
+        nextId: 1,
+        issued: 0,
+        late: 0,
+        checked: 0,
+
+        ball: { n: 0, miss: 0, base: 0 },
+        person: { n: 0, miss: 0, base: 0 },
+      };
+    }
+    function stopAuto() {
+      ++aid;
+      autoActive = false;
+      autoReady = false;
+      autoPending = false;
+      av.pause();
+      av.srcObject?.getTracks().forEach((t) => t.stop());
+      av.srcObject = null;
+      av.removeAttribute("src");
+      av.load();
+      if (autoBlob) URL.revokeObjectURL(autoBlob);
+      autoBlob = null;
+      resetAuto();
+      txt("autoBadge", "Stopped");
+      html("autoErr", "");
+      html("autoStats", "");
+      txt("autoBall", "Inactive");
+      $("autoSim").disabled = true;
+      $("autoSimulation").removeAttribute("src");
+      hide("autoSimulation");
+      txt("simNote", "");
+      txt("autoPlay", "Start");
+      vc.clearRect(0, 0, 1280, 720);
+    }
+    function overlay(list, image = buf) {
+      vc.drawImage(image, 0, 0, 1280, 720);
+      for (let o of list) {
+        let p = [o.x, o.y],
+          isBall = o.kind === "ball",
+          color = isBall ? "#ffb35e" : "#d7ff80";
+        vc.save();
+        vc.shadowColor = "#102011";
+        vc.shadowBlur = 4;
+        pathLine(vc, o.tail, "#ffffffbb", 3);
+        if (o.linear) {
+          vc.setLineDash([6, 4]);
+          pathLine(vc, [p, o.linear], "#74dfff", 3);
+          vc.setLineDash([]);
+          dot(vc, o.linear, "#74dfff", 4);
+          if (o.variants && $("branches").checked)
+            for (let path of o.variants) {
+              pathLine(vc, [p, ...path], "#ffdd99aa", 2);
+              dot(vc, path.at(-1), "#ffdd99", 3);
+            }
+          pathLine(vc, [p, ...(o.path || [o.derived])], color, 4);
+          dot(vc, o.derived, color, 5);
+        }
+        if (isBall) {
+          let radius = Math.max(14, Math.max(o.w, o.h) * 0.58);
+          draw(vc, p, radius, color);
+          let u = Math.max(3, Math.min(1210, o.x - 31)),
+            y = o.y < radius + 33 ? o.y + radius + 8 : o.y - radius - 32;
+          vc.fillStyle = "#ffb35e";
+          vc.fillRect(u, y, 64, 25);
+          vc.fillStyle = "#132026";
+          vc.font = "bold 16px Arial";
+          vc.fillText("BALL", u + 11, y + 18);
+        } else {
+          let x = o.x - o.w / 2,
+            y = o.y - o.h * 0.42,
+            k = Math.min(9, o.w * 0.38);
+          for (let [sx, sy] of [
+            [1, 1],
+            [-1, 1],
+            [1, -1],
+            [-1, -1],
+          ]) {
+            let tx = x + (sx < 0 ? o.w : 0),
+              ty = y + (sy < 0 ? o.h : 0);
+            pathLine(
+              vc,
+              [
+                [tx + k * sx, ty],
+                [tx, ty],
+                [tx, ty + k * sy],
+              ],
+              "#dcffad",
+              2.2,
+            );
+          }
+          if (!o.linear) dot(vc, p, color, 4);
+        }
+        vc.restore();
+      }
+    }
+    function autoReadout(s, ts, ms) {
+      let ball = s.points.find((p) => p.kind === "ball"),
+        people = s.points.length - (ball ? 1 : 0);
+      txt(
+        "autoBadge",
+        autoActive
+          ? autoMode === "camera"
+            ? "Live camera"
+            : "Playing · 1×"
+          : "Paused",
+      );
+      txt("autoTime", fmt(ts) + " s");
+      $("autoSeek").value = ts;
+      html(
+        "autoStats",
+        metric("People", people) +
+          metric("Projections", s.points.filter((p) => p.derived).length) +
+          metric("Round trip", fmt(ms, 0) + " ms") +
+          metric("Issued", s.issued),
+      );
+      txt(
+        "autoBall",
+        ball
+          ? ball.source
+            ? ball.source + " candidate"
+            : "Detected · " + fmt(ball.conf * 100, 0) + "% confidence"
+          : "No reliable match",
+      );
+      let proxy = (label, g) =>
+        '<div class="autoRow"><span>' +
+        label +
+        " · " +
+        g.n +
+        "</span><b>" +
+        pct(g.miss, g.n) +
+        "</b><span>" +
+        pct(g.base, g.n) +
+        "</span></div>";
+      html(
+        "autoErr",
+        '<div class="autoRow"><small>Checked</small><small>Joint</small><small>Velocity</small></div>' +
+          proxy("People", s.person) +
+          proxy("Ball", s.ball) +
+          '<div class="notice">' +
+          (s.issued - s.checked) +
+          " unchecked · " +
+          s.late +
+          " late</div>",
+      );
+      $("autoSim").disabled = !s.last || autoActive || generating;
+      txt(
+        "autoFoot",
+        "Live checks use later detections. Test scores use dataset labels.",
+      );
+    }
+    async function inferAuto(id, ts, now) {
+      if (id !== aid || av.readyState < 2) return;
+      bc.drawImage(av, 0, 0, 1280, 720);
+      let stateAtCapture = autoState;
+      let blob = await new Promise((resolve) =>
+        buf.toBlob(resolve, "image/jpeg", 0.94),
+      );
+      if (id !== aid || stateAtCapture !== autoState) return;
+      let s = autoState,
+        fd = new FormData(),
+        t = +$("autoTimeAhead").value;
+      fd.append("frame", blob);
+      if (s.last) fd.append("old", s.last);
+      fd.append(
+        "prev",
+        JSON.stringify(
+          s.points.map(({ kind, x, y, w, h, age, conf, v, relative, pan }) => ({
+            relative,
+            pan,
+            kind,
+            x,
+            y,
+            w,
+            h,
+            age,
+            conf,
+            v,
+          })),
+        ),
+      );
+      fd.append("dt", ts - s.prevTime);
+      fd.append("t", t);
+      fd.append("revision", $("remLive").value);
+      let d = await post("/auto/joint", fd);
+      if (id !== aid) return;
+      if (s !== autoState) return;
+      let lag = performance.now() - now,
+        late = autoActive && (lag >= 1000 * t || av.currentTime >= ts + t);
+      let checks = [];
+      s.shift = d.shift;
+      s.lagMs = lag;
+      for (let o of d.objects) {
+        o.derived = o.hybrid;
+        let old = s.points[o.prev],
+          p = [o.x, o.y];
+        o.id = old?.id ?? s.nextId++;
+        o.tail = (old?.tail || []).concat([p]).slice(-14);
+        o.q = old?.q || [];
+        while (o.q.length && o.q[0].due <= ts) {
+          let q = o.q.shift();
+          if (ts - q.due > 0.1) continue;
+          s.checked++;
+          checks.push({
+            id: o.id,
+            kind: o.kind,
+            due: q.due,
+            h: dist(p, q.derived),
+            l: dist(p, q.linear),
+          });
+          s[o.kind].n++;
+          if (dist(p, q.derived) > 32) s[o.kind].miss++;
+          if (dist(p, q.linear) > 32) s[o.kind].base++;
+        }
+        if (o.derived) {
+          if (late) {
+            s.late++;
+            delete o.derived;
+            delete o.hybrid;
+            delete o.linear;
+          } else if (autoActive) {
+            s.issued++;
+            o.q.push({ due: ts + t, derived: o.derived, linear: o.linear });
+          }
+        }
+      }
+      s.last = blob;
+      if (!s.frozen) {
+        s.frozen = document.createElement("canvas");
+        s.frozen.width = 1280;
+        s.frozen.height = 720;
+      }
+      s.frozen.getContext("2d").drawImage(buf, 0, 0);
+      s.prevTime = ts;
+      let oldPoints = s.points;
+      s.points = d.objects;
+      paintTelemetry(s, ts, oldPoints, checks);
+      if (!autoActive || s.displayTime === ts) overlay(s.points);
+      autoReadout(s, ts, lag);
+    }
+    async function previewAuto(at) {
+      let id = ++aid;
+      autoActive = false;
+      autoPending = true;
+      av.pause();
+      resetAuto();
+      txt("autoPlay", "Play");
+      txt("autoBadge", "Detecting…");
+      try {
+        for (let t of [...new Set([Math.max(0, at - 0.16), at])]) {
+          if (id !== aid) return;
+          if (av.currentTime !== t || av.readyState < 2)
+            await new Promise((resolve) => {
+              av.onseeked = resolve;
+              av.currentTime = t;
+            });
+          if (id !== aid) return;
+          await inferAuto(id, av.currentTime, performance.now());
+        }
+      } finally {
+        if (id === aid) autoPending = false;
+      }
+    }
+    async function playAuto() {
+      if (!autoReady || autoPending) return;
+      if (autoActive) {
+        av.pause();
+        autoActive = false;
+        ++aid;
+        if (autoState.last) overlay(autoState.points, autoState.frozen);
+        txt("autoPlay", "Resume");
+        $("autoSim").disabled = !autoState.last || generating;
+        txt("autoBadge", "Paused");
+        return;
+      }
+      if (av.ended) {
+        av.currentTime = 0;
+        resetAuto();
+      }
+      let id = ++aid;
+      autoActive = true;
+      autoState.presented = null;
+      txt("autoPlay", "Pause");
+      await av.play();
+      const step = async (now, meta) => {
+        if (id !== aid || !autoActive) return;
+        av.requestVideoFrameCallback(step);
+        let s = autoState;
+        if (s.presented)
+          s.dropped += Math.max(0, meta.presentedFrames - s.presented - 1);
+        s.presented = meta.presentedFrames;
+        s.displayTime = meta.mediaTime;
+        bridge(s, meta.mediaTime, s.busy);
+        if (s.busy) return;
+        s.busy = true;
+        try {
+          await inferAuto(id, meta.mediaTime, meta.captureTime ?? now);
+        } catch (e) {
+          if (id === aid) {
+            av.pause();
+            autoActive = false;
+            txt("err", e.message);
+            txt("autoPlay", "Resume");
+          }
+          return;
+        } finally {
+          s.busy = false;
+        }
+      };
+      av.requestVideoFrameCallback(step);
+    }
+    async function openAuto(kind, file) {
+      stopAuto();
+      autoMode = kind;
+      let id = aid;
+      txt("err", "");
+      txt("autoBadge", "Loading…");
+      txt("autoBall", "Scanning");
+      html("autoStats", "");
+      html("autoErr", "");
+      hide("autoSeek", kind === "camera");
+      txt(
+        "autoName",
+        kind === "camera"
+          ? "Camera"
+          : file?.name || $("autoSelect").selectedOptions[0].text,
+      );
+      av.onerror = () => {
+        if (id === aid && av.getAttribute("src"))
+          txt("err", "Unable to decode the video. Try an H.264 MP4 or WebM.");
+      };
+      av.onloadeddata = async () => {
+        if (id !== aid) return;
+        autoReady = true;
+        $("autoSeek").max = Number.isFinite(av.duration)
+          ? Math.max(0.01, av.duration - 0.04)
+          : 1;
+        if (kind === "sample") await previewAuto(0.4);
+        else await playAuto();
+      };
+      if (kind === "camera") {
+        let stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+        if (id !== aid) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        av.srcObject = stream;
+      } else
+        av.src =
+          kind === "sample"
+            ? "/auto/video/" + $("autoSelect").value
+            : (autoBlob = URL.createObjectURL(file));
+    }
+    av.onended = () => {
+      ++aid;
+      autoActive = false;
+      if (autoState.last) overlay(autoState.points, autoState.frozen);
+      txt("autoBadge", "Complete");
+      $("autoSim").disabled = !autoState.last || generating;
+      txt("autoPlay", "Replay");
+    };
+    $("autoSelect").onchange = () => openAuto("sample");
+    $("autoFile").onchange = (e) => {
+      let f = e.target.files[0];
+      e.target.value = "";
+      if (f) openAuto("file", f);
+    };
+    click("autoPlay", () => (autoReady ? playAuto() : openAuto("sample")));
+    click("autoStop", stopAuto);
+    click("autoCam", () => openAuto("camera"));
+    $("autoSeek").onchange = (e) => previewAuto(+e.target.value);
+    $("remLive").onchange = $("autoTimeAhead").onchange = () => {
+      resetAuto();
+      if (autoReady && autoMode !== "camera" && !autoActive)
+        previewAuto(av.currentTime);
+    };
+    click("goScores", () =>
+      $("rematch").scrollIntoView({ behavior: "smooth" }),
+    );
+    click("liveDemo", () => nav("auto"));
+    window.addEventListener("pagehide", stopAuto);
+    async function rematchReport() {
+      const dataset = $("remSet").value,
+        h = $("remH").value,
+        path = "/auto/rematch/" + dataset;
+      const d = await (await fetch(path, { cache: "no-store" })).json();
+      if (dataset !== $("remSet").value || h !== $("remH").value) return;
+      const [a, b] = d.summary.all,
+        games = Object.values(d.games);
+      const bars = (predict) =>
+        Object.entries(d.summary)
+          .map(([sport, [old, next]]) => {
+            const n = predict ? next[h].n : next.visible,
+              count = (r) => (predict ? r[h].hits : r.found);
+            const bar = (r, color) =>
+              '<div class="barTrack"><div style="height:100%;background:' +
+              color +
+              ";width:" +
+              pct(count(r), n) +
+              '"></div></div>';
+            return (
+              '<div class="barChart"><div class="row"><b style="text-transform:capitalize">' +
+              sport +
+              "</b><small>" +
+              count(old) +
+              " → " +
+              count(next) +
+              " / " +
+              n +
+              " · " +
+              pct(count(next), n) +
+              "</small></div>" +
+              bar(old, "#798586") +
+              bar(next, "#d7ff80") +
+              "</div>"
+            );
+          })
+          .join("");
+      txt(
+        "remScope",
+        games.length +
+          " clips · " +
+          b.visible +
+          " labeled positions · Gray shows the original. Green shows " +
+          (dataset === "report"
+            ? "the first retrain."
+            : "the specialist version.") +
+          (dataset === "validation"
+            ? " All basketball hits came from one free throw."
+            : " These clips informed development."),
+      );
+      html("remDetect", bars(false));
+      html("remPred", bars(true));
+      txt(
+        "remError",
+        "Wrong location " +
+          a.wrong +
+          " → " +
+          b.wrong +
+          "   ·   No detection " +
+          a.missing +
+          " → " +
+          b.missing +
+          "   ·   Median processing " +
+          fmt(a.ms[0], 1) +
+          " → " +
+          fmt(b.ms[0], 1) +
+          " ms",
+      );
+      const k = b[h];
+      txt(
+        "remKnown",
+        "Given three correct positions, straight-line motion hit " +
+          k.linear_hits +
+          "/" +
+          k.starts +
+          " and the retrained predictor hit " +
+          k.known +
+          "/" +
+          k.starts +
+          ". Mean error was " +
+          fmt(k.linear_mean, 1) +
+          " vs " +
+          fmt(k.mean, 1) +
+          " px.",
+      );
+      html(
+        "remList",
+        Object.entries(d.games)
+          .map(([id, g]) => {
+            const [x, y] = g.scores;
+            return (
+              '<div class="row"><small>' +
+              g.sport +
+              " · " +
+              id +
+              " · " +
+              fmt(g.fps, 1) +
+              " fps</small><small>Found " +
+              x.found +
+              " → " +
+              y.found +
+              " / " +
+              y.visible +
+              " · Forecast " +
+              x.errors[h].hits +
+              " → " +
+              y.errors[h].hits +
+              " / " +
+              y.errors[h].eligible +
+              "</small></div>"
+            );
+          })
+          .join(""),
+      );
+      $("remDownload").href = path;
+      const legacy = await (await fetch("/auto/rematch/regression")).json();
+      if (h !== $("remH").value) return;
+      const cohort = legacy.filter((row) => row.fresh);
+      const count = (key, metric) =>
+        cohort.reduce((total, row) => total + metric(row[key]), 0);
+      const change = (metric) =>
+        count("auto", metric) + " → " + count("specialist", metric);
+      html(
+        "remLegacy",
+        '<a href="/auto/rematch/regression" download>Earlier soccer benchmark</a> · ' +
+          cohort.length +
+          " clips replayed · Detection " +
+          change((r) => r.found) +
+          " / " +
+          count("auto", (r) => r.visible) +
+          " · Forecast " +
+          change((r) => r.errors[h].hits) +
+          " / " +
+          count("auto", (r) => r.errors[h].eligible) +
+          " · False alarms when absent " +
+          change((r) => r.absentFalse) +
+          " / " +
+          count("auto", (r) => r.frames - r.visible),
+      );
+    }
+    $("remSet").onchange = $("remH").onchange = rematchReport;
+    async function jointReport() {
+      let report = await (
+        await fetch("/auto/joint-report", { cache: "no-store" })
+      ).json();
+      if (!report.results) return;
+      let select = $("jointSelect"),
+        names = { soccer: "Soccer", basket: "Basketball", tennis: "Tennis" };
+      select.innerHTML = opts([
+        ["", "All sports"],
+        ["fresh", "New soccer sources"],
+        ...Object.entries(names),
+      ]);
+      const sum = (rows, key) => rows.reduce((s, x) => s + x[key], 0);
+      function update() {
+        let auto = $("jointMode").value === "auto",
+          ms = auto ? report.autoMs : report.ms;
+        txt(
+          "jointLegend",
+          auto
+            ? "Gray · first detector / Lime · automatic selection"
+            : "Gray · first detector / Lime · two-frame network",
+        );
+        let rows = report.results
+          .map((r) => (auto ? { ...r, ...r.auto } : r))
+          .filter((x) =>
+            select.value === "fresh"
+              ? x.fresh
+              : !select.value || x.sport === select.value,
+          );
+        txt(
+          "jointNote",
+          rows.length +
+            " sequences · " +
+            sum(rows, "frames") +
+            " frames · " +
+            (sum(rows, "frames") - sum(rows, "visible")) +
+            " marked absent · " +
+            (auto
+              ? "Follow-up on reviewed footage. Selection was added after seeing the results."
+              : select.value === "fresh"
+                ? "Held out through both detector versions."
+                : "Includes earlier evaluation clips. Short sequences can share a match."),
+        );
+        html(
+          "jointCards",
+          metric(
+            "Ball found",
+            sum(rows, "found") + " / " + sum(rows, "visible"),
+          ) +
+            metric(
+              "Wrong locations",
+              sum(
+                rows.map((r) => r.before),
+                "wrong",
+              ) +
+                " → " +
+                sum(rows, "wrong"),
+            ) +
+            metric("Ball pipeline · p50", fmt(ms[0], 1) + " ms") +
+            metric(
+              "Math only · p50",
+              fmt(report.speed.timing_ns[0] / 1000, 3) + " µs",
+            ),
+        );
+        html(
+          "jointBars",
+          Object.entries(names)
+            .map(([id, name]) => {
+              let g = rows.filter((x) => x.sport === id);
+              if (!g.length) return "";
+              let n = sum(g, "visible"),
+                ok = sum(g, "found"),
+                before = sum(
+                  g.map((r) => r.before),
+                  "found",
+                );
+              return (
+                '<div class="barChart"><div class="row"><b>' +
+                name +
+                "</b><small>" +
+                before +
+                " → " +
+                ok +
+                " / " +
+                n +
+                " · " +
+                pct(ok, n) +
+                '</small></div><div class="barTrack"><div style="height:100%;background:#798586;width:' +
+                (100 * before) / n +
+                '%"></div></div><div class="barTrack"><div style="height:100%;background:#d7ff80;width:' +
+                (100 * ok) / n +
+                '%"></div></div></div>'
+              );
+            })
+            .join(""),
+        );
+        html(
+          "jointErrors",
+          table(
+            ["Ahead", "Hits before → after", "Miss rate", "Mean error"],
+            Object.keys(rows[0].errors)
+              .sort((a, b) => +a - b)
+              .map((k) => {
+                let g = rows.map((x) => x.errors[k]),
+                  n = sum(g, "eligible"),
+                  ok = sum(g, "hits"),
+                  e = g.flatMap((x) => x.errors);
+                return [
+                  "+" + k,
+                  n
+                    ? sum(
+                        rows.map((r) => r.before.errors[k]),
+                        "hits",
+                      ) +
+                      " → " +
+                      ok +
+                      " / " +
+                      n
+                    : "—",
+                  pct(n - ok, n),
+                  e.length
+                    ? fmt(e.reduce((a, x) => a + x, 0) / e.length, 1) + " px"
+                    : "—",
+                ];
+              }),
+          ),
+        );
+        txt(
+          "jointSpeed",
+          "All sports · Ball pipeline p95 " +
+            fmt(ms[1], 1) +
+            " ms. Native math p95 " +
+            report.speed.timing_ns[1] +
+            " ns across " +
+            report.speed.n.toLocaleString() +
+            " calls with prepared inputs. Neither timing includes player detection, decoding, networking or drawing.",
+        );
+      }
+      $("jointMode").onchange = update;
+      select.onchange = update;
+      update();
+    }
+    async function loadTrial() {
+      let docs = await (
+        await fetch("/auto/paired", { cache: "no-store" })
+      ).json();
+      let sel = $("trialFilter");
+      sel.innerHTML = opts(
+        ["Fresh clips", "Later windows", "Retest", "First revision"].map(
+          (x) => [x, x],
+        ),
+      );
+      function render() {
+        const data = docs.filter(
+            (x) =>
+              x.group === sel.value &&
+              (!$("sportFilter").value || x.sport === $("sportFilter").value),
+          ),
+          f = data.flatMap((x) => x.frames);
+        let count = (k, list = f) => list.filter((x) => x[k]).length,
+          n = count("visible"),
+          clips = new Set(data.map((x) => x.id)).size;
+        const note = {
+          "Fresh clips":
+            "New files held out through the last change. Clips may share a match.",
+          Retest:
+            "Previously inspected frames after removing clothing false positives.",
+          "First revision": "Initial trial before removing the color rule.",
+          "Later windows": "New moments from previously inspected videos.",
+        };
+        txt(
+          "trialSub",
+          clips +
+            (clips === 1 ? " clip · " : " clips · ") +
+            f.length +
+            " starts · " +
+            (f.length - n) +
+            " unclear or hidden · " +
+            note[sel.value],
+        );
+        html(
+          "trialCards",
+          metric("Before · found", pct(count("before"), n)) +
+            metric("After · found", pct(count("after"), n)) +
+            metric(
+              "Wrong locations",
+              count("beforeExtra") + " → " + count("afterExtra"),
+            ) +
+            metric(
+              "Forecasts checked",
+              f.filter((x) => x.hybrid != null).length +
+                " / " +
+                count("eligible"),
+            ),
+        );
+        let sports = [...new Set(data.map((d) => d.sport))];
+        html(
+          "sportBars",
+          sports
+            .map((s) => {
+              let g = data
+                  .filter((d) => d.sport === s)
+                  .flatMap((d) => d.frames),
+                m = count("visible", g);
+              return (
+                '<div class="barChart"><div class="row"><b>' +
+                s +
+                "</b><small>" +
+                (m
+                  ? count("before", g) + " → " + count("after", g) + " of " + m
+                  : "No visible starts") +
+                "</small></div>" +
+                ["before", "after"]
+                  .map(
+                    (k, i) =>
+                      '<div class="barTrack"><div style="width:' +
+                      (100 * count(k, g)) / (m || 1) +
+                      "%;background:" +
+                      (i ? "#d7ff80" : "#778389") +
+                      '"></div></div>',
+                  )
+                  .join("") +
+                "</div>"
+              );
+            })
+            .join(""),
+        );
+        function avg(list, k) {
+          return list.length
+            ? fmt(list.reduce((a, x) => a + x[k], 0) / list.length, 1) + " px"
+            : "—";
+        }
+        const pairs = f.filter((x) => x.hybrid != null);
+        html(
+          "trialTable",
+          table(
+            ["Method", "Checked", "Mean error", "Miss rate"],
+            [
+              ["old", "Old velocity"],
+              ["linear", "Velocity"],
+              ["still", "No movement"],
+              ["smooth", "Smoothed velocity"],
+              ["derived", "PAN fit"],
+              ["hybrid", "Hybrid"],
+            ].map(([k, name]) => {
+              let list = f.filter((x) => x[k] != null);
+              return [
+                name,
+                list.length,
+                avg(list, k),
+                pct(list.filter((x) => x[k] > 32).length, list.length),
+              ];
+            }),
+          ) +
+            '<div class="notice">Hybrid closer on ' +
+            pairs.filter((x) => x.hybrid < x.linear).length +
+            " of " +
+            pairs.length +
+            " paired forecasts. Old velocity uses the original detector.</div>",
+        );
+        const calls = docs.map((d) => d.world).filter((x) => x?.seconds),
+          direct = docs
+            .flatMap((d) => d.frames)
+            .filter((x) => x.direct != null);
+        html(
+          "worldTrial",
+          '<h3>Direct FastPAN2 · all trials</h3><div class="notice">' +
+            calls.length +
+            " renders · " +
+            fmt(calls.reduce((a, x) => a + x.seconds, 0) / calls.length, 1) +
+            " s average · " +
+            direct.length +
+            " valid pairs · " +
+            direct.filter((x) => x.direct < x.linear).length +
+            " closer than velocity. Mean error " +
+            avg(direct, "direct") +
+            " vs " +
+            avg(direct, "linear") +
+            " for velocity. Offline only. The live hybrid uses a fit from earlier simulations.</div>" +
+            '<div class="worldBars">' +
+            docs
+              .flatMap((d) =>
+                d.frames
+                  .filter((r) => r.direct != null)
+                  .map(
+                    (r) =>
+                      '<div class="barChart"><div class="row"><b>' +
+                      d.sport +
+                      " " +
+                      d.id +
+                      "</b><small>" +
+                      fmt(r.t) +
+                      " s</small></div>" +
+                      ["linear", "direct"]
+                        .map(
+                          (k, i) =>
+                            '<div class="barTrack"><div style="width:' +
+                            (100 * r[k]) /
+                              Math.max(
+                                ...direct.flatMap((p) => [p.linear, p.direct]),
+                              ) +
+                            "%;background:" +
+                            (i ? "#ffb35e" : "#74dfff") +
+                            '"></div></div>',
+                        )
+                        .join("") +
+                      '<div class="notice"><span class="blue">Velocity ' +
+                      Math.round(r.linear) +
+                      ' px</span> · <span class="orange">FastPAN2 ' +
+                      Math.round(r.direct) +
+                      " px</span></div></div>",
+                  ),
+              )
+              .join("") +
+            "</div>",
+        );
+        html(
+          "trialDetails",
+          "<p>Approximate ball centers were marked for scoring only. The detector and live hybrid were frozen before review. Later direct runs used the same first-linked rule. A hit is within 32 pixels at 1280 × 720. Wrong locations count unmatched candidates on visible starts. Forecasts need a matched start, linked motion and visible outcome. Live tracking can differ with frame timing. Direct runs used the first linked candidate on selected wide views with blurred context. Lost tracks and incorrect starts cannot earn a hit.</p>" +
+            table(
+              [
+                "Clip",
+                "Start",
+                "Visible",
+                "Before",
+                "After",
+                "Velocity",
+                "Hybrid",
+              ],
+              data.map((d) => [
+                d.sport + " " + d.id,
+                fmt(d.frames[0].t) + " s",
+                count("visible", d.frames),
+                count("before", d.frames),
+                count("after", d.frames),
+                ...["linear", "hybrid"].map((k) =>
+                  avg(
+                    d.frames.filter((x) => x[k] != null),
+                    k,
+                  ),
+                ),
+              ]),
+            ),
+        );
+      }
+      sel.onchange = () => {
+        $("sportFilter").innerHTML = opts([
+          ["", "All sports"],
+          ...[
+            ...new Set(
+              docs.filter((x) => x.group === sel.value).map((x) => x.sport),
+            ),
+          ].map((x) => [x, x]),
+        ]);
+        render();
+      };
+      $("sportFilter").onchange = render;
+      sel.onchange();
+    }
+    async function autoScores() {
+      let results = await (await fetch("/auto/metrics")).json();
+      let markup = "";
+      for (let kind of ["person", "ball"]) {
+        let data = results.filter((x) => x.kind === kind);
+        markup +=
+          "<h3>" +
+          (kind === "ball" ? "Ball" : "Players") +
+          "</h3>" +
+          table(
+            [
+              "Sport",
+              "Found",
+              "Extra",
+              "Forecasts",
+              "PAN fit misses",
+              "Velocity misses",
+            ],
+            data.map((x) => {
+              let miss = (e) =>
+                e.length
+                  ? e.filter((v) => v > 32).length +
+                    " / " +
+                    e.length +
+                    " · " +
+                    pct(e.filter((v) => v > 32).length, e.length)
+                  : "—";
+              return [
+                x.sport,
+                x.found + " / " + x.targets,
+                x.extra,
+                x.eligible ? x.errors.length + " / " + x.eligible : "—",
+                miss(x.errors),
+                miss(x.baseline),
+              ];
+            }),
+          );
+      }
+      html("autoReport", markup);
+    }
+    async function init() {
+      await startPitch();
+      bench = await (await fetch("/world")).json();
+      initW();
+      await viewW();
+      [all, cr, baseline] = await Promise.all(
+        ["/samples", "/cricket", "/comparison"].map((url) =>
+          fetch(url).then((x) => x.json()),
+        ),
+      );
+      all.sort(
+        (a, b) => Number(b.name === "new75") - Number(a.name === "new75"),
+      );
+      html(
+        "sample",
+        opts(all.map((a) => [a.name, "Pool clip " + a.name.slice(3)])),
+      );
+      html(
+        "delivery",
+        opts(Object.keys(cr.data).map((n) => [n, "Cricket · " + n])),
+      );
+      nav(
+        ["motion", "score", "world", "pitch", "auto"].includes(
+          location.hash.slice(1),
+        )
+          ? location.hash.slice(1)
+          : "auto",
+      );
+      load(all[0]);
+      report();
+      await setupSport("43");
+    }
+    init();
+  </script>
+</html>

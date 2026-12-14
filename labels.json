@@ -1,0 +1,10 @@
+{
+ "new16":{"ball":"Green","pocket":-1,"hit":true},
+ "new21":{"ball":"Dark green","pocket":-1,"hit":true},
+ "new22":{"ball":"Orange","pocket":0,"hit":true},
+ "new61":{"ball":"Blue","pocket":-1,"hit":true},
+ "new65":{"ball":"Green","pocket":-1,"hit":true},
+ "new75":{"ball":"Black","pocket":2,"hit":true},
+ "new135":{"ball":"Yellow","pocket":3,"hit":true},
+ "new136":{"ball":"Red","pocket":-1,"hit":true}
+}

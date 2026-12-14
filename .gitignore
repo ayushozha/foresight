@@ -1,0 +1,9 @@
+.env*
+.runtime/
+.venv/
+clips/
+results/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.export/

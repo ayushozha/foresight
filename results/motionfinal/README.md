@@ -1,0 +1,11 @@
+# Motion forecast training audit
+
+All measurements here come from game 4 in the SoccerNet training split. Each of five folds holds out three adjacent clips from SNMOT-060 through SNMOT-074. The folds inform model selection. They do not measure generalization to new matches. Frames overlap and are correlated.
+
+Run motionfinal_geometry.py, motionfinal_fit.py, motionfinal_replay.py and motionfinal_radii.py in that order from the project root. Run tests with python -m pytest -q motionfinal*_test.py motionhd_test.py.
+
+* geometry.json compares optical flow and player motion over available camera pairs. They disagree by 1.64 px at the median and 4.98 px at the 90th percentile. Coordinated movement can bias a player-based camera estimate. Perspective also changes player height, so flight examples use nearby players by image row. Neither measurement recovers true depth, spin or pitch scale.
+* cv.json uses jittered track histories and refits the students for each fold. The original data sources remain fixed, including cached FastPAN2 simulations and published PAN 2 material. There is no fresh full PAN 2 inference here.
+* replay.json compares the original model with the candidate using labeled ball and player histories and camera shifts from available training images. An eligible frame needs both a current and future ball label. A missed forecast counts against the 32 px hit rate. Mean Euclidean error counts only emitted predictions. Interpolation handles fractional frames.
+* rejected/ records the earlier correction before damping low-motion inputs. The selected model in model.json requires lower mean error and at least as many 32 px hits for the combined student on both development checks. At 1 s camera replay error fell from 85.1 to 81.3 px and hits rose from 596 to 622 of 2,246. The real-only model still had lower mean error. At 2 s, grouped hits fell from 1,496 to 1,487 of 9,354 so the learned correction is off for that horizon. Physics damping passed the camera replay criterion across all five horizons.
+* radii.json describes the original motionhd combined student refit within each fold. Its horizons use camera replay. Its grouped table uses the jittered track histories separately. Percentiles condition on a forecast being emitted. They exclude detector noise and cannot guarantee coverage on new footage.

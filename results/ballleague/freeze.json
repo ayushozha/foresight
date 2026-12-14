@@ -1,0 +1,33 @@
+{
+ "winner": "joint",
+ "baseline": "stagger-guarded",
+ "hashes": {
+  "ballleague.py": "4873967c4cb982221d836c7862b272d8f60293de90b314645e89db379c45e1cb",
+  "ballleague_audit.py": "1f7babd149e2bde03fc01fe4dbf00713818c15ef5515132dc26e9f77293d2475",
+  "ballleague_dev.py": "0fc2e20821451fe40cbf8b9982f1493c3279f1b72877b98f8eafce823c50ccb7",
+  "ballleague_overlap.py": "1c91c597504e872be4b92ef1e6861e5f6a822be6cd9a6231ca027bdb05751296",
+  "ballleague_score.py": "44abc30cc45695ac83e39a8b6ba6efb041f2474bdc66c40bfeae50716dd546f4",
+  "ballleague_source.py": "2318baf6f40ce57ad54a994ed8d1f343b70015ec8f4a40280b4044ffbcf8c270",
+  "ballleague_test.py": "7fa29bb0704bb9a8b519bb4ac04f47b48e707613a925c9b9a71d1194f60066a6",
+  "ballleague_train.py": "796a8bf34dcd57aea259627499ef61c3e33af80f44c32678ded0ecf772168692",
+  "results/ballfinal/runs/expanded/weights/best.pt": "87c3048ee343c711ae2eddfe51bd2789e653aef8047428acd43618b8e8f83e4a",
+  "results/ballleague/PROTOCOL.md": "7e9c653a17cbf9c7a5fba0f379daa7e7bf35cde2f2c3f991bc40901556ef1bec",
+  "results/ballleague/club.npz": "5e3e2ccc12b7adada3923fe16ff63c381280b37a04cffc99126067c8ee3718be",
+  "results/ballleague/clubmeta.json": "dd7514f2165fbfb1410c447ade480287c9e84dadcf933a0b243809e4235b8f8e",
+  "results/ballleague/compact-still.json": "918443b17f98f7bb4131f1b27e8229501c12203e3586fe62f6f0728bac13c677",
+  "results/ballleague/compact.json": "5f00c53317e8babb1e1eb0118402b9bd9fab6418da89602a38d91effdde08578",
+  "results/ballleague/joint-still.json": "55f5b6fefb7c4f68e42abd246945b55e90b578265284a008a9b7e7363d28caa3",
+  "results/ballleague/joint.json": "ea429f1a7a701335fbfa51c6068e6a605e67dfa9dc95c4da911facda007ff86f",
+  "results/ballleague/legacy.npz": "8df2b125c35832896fb8825ee662edfa64781ca0dfdd04afa031ed2f8b6a1153",
+  "results/ballleague/manifest.json": "430ccb4b092c1cc45f19181a9f8854be3d4475e87ac452f0839b6574cf50b372",
+  "results/ballleague/meta.json": "a0313dc58ac0a7bdc0cb35353e4207f80671a0501dbd9191c7ee0ee844769463",
+  "results/ballleague/plan.json": "feaa737fd59cd6dcc5487bdd0f8a06764bd62c6364f802c47771deada6845527",
+  "results/ballleague/runs/league/weights/best.onnx": "0a995ea6e4896336ce7c314e3bf080843d1fcbf063689e3ee8913f75f0afcf12",
+  "results/ballleague/runs/league/weights/best.pt": "98c9dcc306e149ff4d041f27945d6484bf100a327833228a210cdb80713cd17e",
+  "results/ballleague/stagger-guarded-still.json": "3b5b0e5fd1ba264dc2d04bcebe5f1fbb54cd5e7d1b29d56969e55a678e423b0d",
+  "results/ballleague/stagger-guarded.json": "b1ac85a4fcbeff412402e94c6d1527e5c9029cb873062350603fc87adc14961d",
+  "results/ballleague/staggered-still.json": "1f5dd498ee1fd9218df85e846b661c5dfc537dbf917d13700f05724886e0e941",
+  "results/ballleague/staggered.json": "95f059dd26904db3bf5bbc6a867ef9a5821ceecaccc239546c063026c7bdafbf",
+  "results/balltime/freeze.json": "a74d30a669aa8711536cb9eb1158dfde27f58e91dfb0314319faa27d06eabe24"
+ }
+}

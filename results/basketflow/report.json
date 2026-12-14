@@ -1,0 +1,130 @@
+{
+ "orlando_baseline": {
+  "frames": 64,
+  "visible": 63,
+  "wrong": 50,
+  "unlabeled": 1,
+  "unverified": 1,
+  "hits": 12,
+  "missing": 1,
+  "ms_median_p95": [
+   9.315667004557326,
+   13.335766952513946
+  ],
+  "ball_only_16px": {
+   "frames": 64,
+   "visible": 63,
+   "wrong": 50,
+   "unlabeled": 1,
+   "unverified": 1,
+   "hits": 12,
+   "missing": 1
+  }
+ },
+ "orlando_candidate": {
+  "frames": 64,
+  "visible": 63,
+  "wrong": 46,
+  "unlabeled": 1,
+  "unverified": 1,
+  "hits": 17,
+  "ms_median_p95": [
+   18.29827100300463,
+   24.386153597879456
+  ],
+  "ball_only_16px": {
+   "frames": 64,
+   "visible": 63,
+   "wrong": 46,
+   "unlabeled": 1,
+   "unverified": 1,
+   "hits": 17
+  }
+ },
+ "orlando_patch": {
+  "frames": 64,
+  "visible": 63,
+  "hits": 23,
+  "unlabeled": 1,
+  "unverified": 1,
+  "wrong": 31,
+  "missing": 9,
+  "ms_median_p95": [
+   21.47043800141546,
+   30.976312545681136
+  ],
+  "ball_only_16px": {
+   "frames": 64,
+   "visible": 63,
+   "hits": 23,
+   "unlabeled": 1,
+   "unverified": 1,
+   "wrong": 31,
+   "missing": 9
+  }
+ },
+ "other_baseline": {
+  "frames": 24,
+  "visible": 19,
+  "wrong": 9,
+  "unlabeled": 5,
+  "unverified": 5,
+  "hits": 7,
+  "missing": 3,
+  "ms_median_p95": [
+   14.421728999877814,
+   16.263050050474703
+  ],
+  "ball_only_16px": {
+   "frames": 24,
+   "visible": 19,
+   "wrong": 9,
+   "unlabeled": 5,
+   "unverified": 5,
+   "hits": 7,
+   "missing": 3
+  }
+ },
+ "other_candidate": {
+  "frames": 24,
+  "visible": 19,
+  "wrong": 11,
+  "unlabeled": 5,
+  "unverified": 4,
+  "hits": 8,
+  "ms_median_p95": [
+   27.25956249923911,
+   30.427851794229355
+  ],
+  "ball_only_16px": {
+   "frames": 24,
+   "visible": 19,
+   "wrong": 11,
+   "unlabeled": 5,
+   "unverified": 4,
+   "hits": 8
+  }
+ },
+ "other_patch": {
+  "frames": 24,
+  "visible": 19,
+  "wrong": 4,
+  "unlabeled": 5,
+  "unverified": 3,
+  "hits": 9,
+  "missing": 6,
+  "ms_median_p95": [
+   33.48729150093277,
+   43.462806347815786
+  ],
+  "ball_only_16px": {
+   "frames": 24,
+   "visible": 19,
+   "wrong": 4,
+   "unlabeled": 5,
+   "unverified": 3,
+   "hits": 9,
+   "missing": 6
+  }
+ }
+}

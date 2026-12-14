@@ -1,0 +1,200 @@
+{
+ "scores": {
+  "football": {
+   "total": {
+    "frames": 286,
+    "labeled": 286,
+    "wrong": 164,
+    "missing": 26,
+    "hit": 96
+   },
+   "sources": {
+    "19_mp4-": {
+     "frames": 13,
+     "labeled": 13,
+     "wrong": 13
+    },
+    "20_mp4-": {
+     "frames": 18,
+     "labeled": 18,
+     "wrong": 18
+    },
+    "23_mp4-": {
+     "frames": 19,
+     "labeled": 19,
+     "wrong": 19
+    },
+    "28_mp4-": {
+     "frames": 17,
+     "labeled": 17,
+     "wrong": 15,
+     "missing": 2
+    },
+    "img_": {
+     "frames": 219,
+     "labeled": 219,
+     "wrong": 99,
+     "hit": 96,
+     "missing": 24
+    }
+   },
+   "routes": {},
+   "ms_p50_p95": [
+    28.288353998505045,
+    37.55809425274492
+   ]
+  },
+  "auto": {
+   "total": {
+    "frames": 286,
+    "labeled": 286,
+    "missing": 55,
+    "wrong": 133,
+    "hit": 98
+   },
+   "sources": {
+    "19_mp4-": {
+     "frames": 13,
+     "labeled": 13,
+     "missing": 11,
+     "wrong": 2
+    },
+    "20_mp4-": {
+     "frames": 18,
+     "labeled": 18,
+     "wrong": 17,
+     "hit": 1
+    },
+    "23_mp4-": {
+     "frames": 19,
+     "labeled": 19,
+     "wrong": 11,
+     "missing": 8
+    },
+    "28_mp4-": {
+     "frames": 17,
+     "labeled": 17,
+     "wrong": 6,
+     "missing": 11
+    },
+    "img_": {
+     "frames": 219,
+     "labeled": 219,
+     "wrong": 97,
+     "hit": 97,
+     "missing": 25
+    }
+   },
+   "routes": {
+    "Paired frames": 62,
+    "Basketball": 59,
+    "Pitch": 164,
+    "Court motion": 1
+   },
+   "ms_p50_p95": [
+    18.055354499665555,
+    95.47617725002056
+   ]
+  },
+  "adaptive": {
+   "total": {
+    "frames": 286,
+    "labeled": 286,
+    "hit": 108,
+    "wrong": 151,
+    "missing": 27
+   },
+   "sources": {
+    "19_mp4-": {
+     "frames": 13,
+     "labeled": 13,
+     "hit": 8,
+     "wrong": 5
+    },
+    "20_mp4-": {
+     "frames": 18,
+     "labeled": 18,
+     "wrong": 4,
+     "hit": 14
+    },
+    "23_mp4-": {
+     "frames": 19,
+     "labeled": 19,
+     "hit": 6,
+     "wrong": 13
+    },
+    "28_mp4-": {
+     "frames": 17,
+     "labeled": 17,
+     "wrong": 13,
+     "missing": 4
+    },
+    "img_": {
+     "frames": 219,
+     "labeled": 219,
+     "wrong": 116,
+     "hit": 80,
+     "missing": 23
+    }
+   },
+   "routes": {
+    "Cricket": 277,
+    "Pitch": 5,
+    "Basketball": 4
+   },
+   "ms_p50_p95": [
+    21.40402050281409,
+    31.407208249220275
+   ]
+  },
+  "cricket": {
+   "total": {
+    "frames": 286,
+    "labeled": 286,
+    "hit": 111,
+    "wrong": 147,
+    "missing": 28
+   },
+   "sources": {
+    "19_mp4-": {
+     "frames": 13,
+     "labeled": 13,
+     "hit": 8,
+     "wrong": 5
+    },
+    "20_mp4-": {
+     "frames": 18,
+     "labeled": 18,
+     "wrong": 4,
+     "hit": 14
+    },
+    "23_mp4-": {
+     "frames": 19,
+     "labeled": 19,
+     "hit": 6,
+     "wrong": 13
+    },
+    "28_mp4-": {
+     "frames": 17,
+     "labeled": 17,
+     "wrong": 13,
+     "missing": 4
+    },
+    "img_": {
+     "frames": 219,
+     "labeled": 219,
+     "wrong": 112,
+     "hit": 83,
+     "missing": 24
+    }
+   },
+   "routes": {},
+   "ms_p50_p95": [
+    13.495729501300957,
+    21.180197998546646
+   ]
+  }
+ },
+ "predictions": "3f6a719da4087f6893ca0b4aace5bc078de9ac2b8ffb2219c5e0057af24f7bc2",
+ "radius": 32
+}

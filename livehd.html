@@ -1,0 +1,4455 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Foresight · Match studio</title
+  ><link rel="icon" href="data:," />
+  <style>
+    :root {
+      color-scheme: dark;
+      --lime: #d0fc35;
+      --dim: #aeb7bf;
+      --edge: #333a41;
+      --cyan: #62d8ff;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      color: #f4f6f7;
+      background: #101215;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      border-bottom: 1px solid var(--edge);
+    }
+    nav,
+    main {
+      width: min(94%, 1460px);
+      margin: auto;
+    }
+    nav,
+    .row,
+    .tools,
+    .controls,
+    .readings {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    nav {
+      min-height: 68px;
+      padding: 12px 0;
+    }
+    nav > a:first-child {
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    nav i {
+      font-style: normal;
+      color: var(--lime);
+      letter-spacing: -4px;
+      margin-right: 9px;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 4px;
+    }
+    nav a {
+      text-decoration: none;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(26px, 3.2vw, 44px);
+      letter-spacing: -0.055em;
+    }
+    h2 {
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+    .row {
+      justify-content: space-between;
+    }
+    .title {
+      margin: 23px 0 18px;
+    }
+    button,
+    .pick,
+    select {
+      min-height: 42px;
+      border: 1px solid #4b535b;
+      border-radius: 9px;
+      padding: 9px 14px;
+      background: #181c20;
+      color: white;
+      font: 600 14px system-ui;
+      cursor: pointer;
+    }
+    button:hover,
+    .pick:hover,
+    select:hover {
+      border-color: var(--lime);
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+    .primary {
+      color: #111;
+      background: var(--lime);
+      border-color: var(--lime);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2.35fr) minmax(315px, 1fr);
+      gap: 16px;
+    }
+    .panel {
+      border: 1px solid var(--edge);
+      background: #171a1e;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .pad {
+      padding: 20px;
+    }
+    .frame {
+      position: relative;
+      background: #080a0c;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+    }
+    #state {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: #101215eb;
+      font-weight: 650;
+      font-size: 13px;
+    }
+    #state:before {
+      content: "";
+      background: var(--lime);
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 100%;
+      margin-right: 8px;
+    }
+    .controls {
+      padding: 14px;
+    }
+    .tools {
+      gap: 8px;
+    }
+    .controls span {
+      margin-left: auto;
+    }
+    .small,
+    small,
+    th,
+    .note {
+      color: var(--dim);
+      font-size: 13px;
+      font-weight: 450;
+    }
+    small {
+      display: block;
+    }
+    .legend {
+      font-size: 13px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 0 16px 16px;
+    }
+    .legend span:before {
+      content: "";
+      display: inline-block;
+      vertical-align: middle;
+      width: 15px;
+      border-top: 3px solid var(--mark);
+      margin-right: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    td,
+    th {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--edge);
+      white-space: nowrap;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .selected {
+      color: var(--lime);
+    }
+    .rule {
+      border-top: 1px solid var(--edge);
+      margin: 14px 0;
+    }
+    #confidence {
+      font-size: 27px;
+      letter-spacing: -1px;
+      color: var(--lime);
+    }
+    .track {
+      height: 5px;
+      border-radius: 5px;
+      background: #383f44;
+      margin: 8px 0 13px;
+      overflow: hidden;
+    }
+    #bar {
+      height: 100%;
+      width: 0;
+      background: var(--lime);
+    }
+    .readings {
+      margin: 16px 0;
+      gap: 0;
+    }
+    .readings > div {
+      flex: 1;
+      min-width: 120px;
+      padding: 0 16px;
+      border-right: 1px solid var(--edge);
+    }
+    .readings > div:last-child {
+      border: 0;
+    }
+    .readings strong {
+      display: block;
+      font-size: clamp(20px, 2vw, 30px);
+      letter-spacing: -0.04em;
+    }
+    .section {
+      margin: 22px 0 12px;
+    }
+    .chart {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 18px;
+    }
+    #trace {
+      height: 96px;
+      margin-top: 12px;
+    }
+    #events {
+      font-size: 13px;
+      line-height: 1.9;
+      margin-top: 8px;
+    }
+    .note {
+      margin: 10px 0;
+    }
+    #results,
+    #telemetry {
+      overflow: auto;
+    }
+    #results table,
+    #telemetry table {
+      min-width: 680px;
+    }
+    #telemetry td,
+    #telemetry th,
+    #results td,
+    #results th {
+      padding: 10px;
+    }
+    footer {
+      padding: 18px 0 48px;
+    }
+    @media (max-width: 910px) {
+      .layout,
+      .chart {
+        grid-template-columns: 1fr;
+      }
+      .readings {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        row-gap: 14px;
+      }
+      .readings > div {
+        padding: 0 9px;
+        min-width: 0;
+      }
+      .pad {
+        padding: 14px;
+      }
+      .controls span {
+        margin: 0;
+      }
+    }
+    @media (max-width: 560px) {
+      nav {
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12px;
+      }
+      nav > a:first-child {
+        font-size: 19px;
+      }
+      .tools {
+        gap: 6px;
+      }
+      .tools > * {
+        font-size: 12px;
+        padding: 9px;
+      }
+      .readings {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .controls {
+        gap: 8px;
+      }
+      .legend {
+        gap: 8px;
+      }
+      #state {
+        font-size: 11px;
+        top: 6px;
+        left: 6px;
+      }
+      .title {
+        margin: 15px 0;
+      }
+      .readings > div:nth-child(even) {
+        border: 0;
+      }
+    }
+    .lockbar {
+      border-top: 1px solid var(--edge);
+      padding: 14px 16px 4px;
+    }
+    #lockedComparison {
+      overflow: auto;
+      margin-bottom: 10px;
+    }
+    #decision {
+      overflow-wrap: anywhere;
+    }
+    #branchPanel {
+      margin-top: 16px;
+    }
+    .fork {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 22px;
+      margin-top: 12px;
+    }
+    .fork label {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    input[type="range"] {
+      min-width: 50px;
+      flex: 1;
+      accent-color: var(--lime);
+    }
+    #board {
+      border-radius: 10px;
+    }
+    @media (max-width: 780px) {
+      .fork {
+        grid-template-columns: 1fr;
+      }
+    }
+    :root {
+      --base: #090b0e;
+      --panel: #101317;
+      --edge: #2d3237;
+      --lime: #d0fb25;
+      --cyan: #57e4f2;
+      --dim: #a7afb7;
+      --gap: clamp(14px, 1.5vw, 26px);
+    }
+    body {
+      background: var(--base);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      color: #f8f9f9;
+      -webkit-font-smoothing: antialiased;
+    }
+    nav,
+    main {
+      width: min(95.5%, 1660px);
+    }
+    nav {
+      gap: clamp(22px, 3vw, 50px);
+      height: 68px;
+      padding: 0;
+      flex-wrap: nowrap;
+    }
+    nav .brand:first-child {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font: bold italic 28px/1 Arial;
+      letter-spacing: -1.5px;
+      margin: 0;
+      padding-right: clamp(18px, 3vw, 46px);
+      border-right: 1px solid #41464b;
+    }
+    .brand i {
+      display: block;
+      width: 29px;
+      height: 21px;
+      transform: skew(-30deg);
+      background: linear-gradient(
+        90deg,
+        var(--lime) 42%,
+        transparent 42%,
+        transparent 57%,
+        var(--lime) 57%
+      );
+      margin: 0 0 0 6px;
+    }
+    .tabs,
+    .tools,
+    button,
+    .pick,
+    .choice,
+    .titleName,
+    .forecast h2,
+    .studioActions,
+    .chartHeader,
+    .local,
+    .readings > div {
+      display: flex;
+      align-items: center;
+    }
+    .tabs {
+      gap: clamp(18px, 3vw, 48px);
+      align-self: stretch;
+    }
+    .tabs a {
+      display: grid;
+      align-items: center;
+      color: #cdd0d3;
+      position: relative;
+      font:
+        500 16px "Helvetica Neue",
+        Arial;
+      white-space: nowrap;
+      letter-spacing: -0.25px;
+    }
+    .tabs a[aria-current] {
+      font-weight: 650;
+      color: white;
+    }
+    .tabs a[aria-current]:after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: -3px;
+      right: -3px;
+      height: 4px;
+      background: var(--lime);
+    }
+    .tools {
+      gap: 12px;
+    }
+    nav .tools {
+      margin-left: auto;
+    }
+    select,
+    button,
+    .pick {
+      font:
+        600 14px "Helvetica Neue",
+        Arial;
+      border: 1px solid #5b6168;
+      min-height: 39px;
+      padding: 9px 15px;
+      border-radius: 7px;
+      background: #0d0f13;
+      color: #f8f9fa;
+      gap: 9px;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    select {
+      appearance: none;
+      padding-right: 38px;
+      background: transparent
+        url("data:image/svg+xml,%3Csvg width='14' height='9' viewBox='0 0 14 9' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m1 1 6 6 6-6' stroke='%23eee' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")
+        right 13px center no-repeat;
+    }
+    .primary {
+      background: var(--lime);
+      color: #090b0e;
+      border-color: var(--lime);
+      font-weight: 700;
+    }
+    button:hover:not(:disabled),
+    .pick:hover,
+    select:hover,
+    .tabs a:hover {
+      color: var(--lime);
+      border-color: var(--lime);
+    }
+    .primary:hover:not(:disabled) {
+      background: #deff62;
+      color: #090b0e;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    input {
+      accent-color: var(--lime);
+    }
+    .title {
+      padding: 19px 0;
+      margin: 0 0 var(--gap);
+      border-bottom: 1px solid var(--edge);
+    }
+    h1 {
+      font:
+        700 clamp(30px, 2.8vw, 44px)/1.15 "Helvetica Neue",
+        Arial;
+      letter-spacing: -0.047em;
+    }
+    .titleName {
+      gap: 24px;
+    }
+    .local {
+      gap: 9px;
+      font-size: 14px;
+    }
+    .local:before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--lime);
+      border-radius: 100%;
+    }
+    .choice {
+      position: relative;
+      min-width: 0;
+    }
+    .choice svg {
+      position: absolute;
+      left: 13px;
+      pointer-events: none;
+    }
+    .choice select {
+      padding-left: 42px;
+      min-height: 42px;
+      width: 100%;
+      text-overflow: ellipsis;
+    }
+    .layout {
+      grid-template-columns: minmax(0, 2.36fr) minmax(340px, 1fr);
+      gap: var(--gap);
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--panel);
+      border-radius: 12px;
+    }
+    #stage {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #stage:fullscreen {
+      background: #08090b;
+      padding: 0 2vw;
+      align-items: center;
+    }
+    #stage:fullscreen .frame,
+    #stage:fullscreen .controls {
+      width: min(96vw, 156vh);
+    }
+    .frame {
+      border-radius: 7px 7px 0 0;
+      overflow: hidden;
+    }
+    #state,
+    #clock {
+      position: absolute;
+      top: 17px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: #090b0de3;
+      backdrop-filter: blur(10px);
+      font:
+        600 14px/1.4 "Helvetica Neue",
+        Arial;
+      letter-spacing: -0.1px;
+    }
+    #state {
+      left: 17px;
+    }
+    #clock {
+      right: 17px;
+    }
+    #state[data-locked]:before {
+      width: 15px;
+      height: 16px;
+      vertical-align: -2px;
+      background: var(--lime);
+      border-radius: 0;
+      clip-path: polygon(
+        20% 38%,
+        20% 24%,
+        28% 8%,
+        42% 1%,
+        60% 1%,
+        75% 10%,
+        80% 24%,
+        80% 38%,
+        68% 38%,
+        68% 23%,
+        60% 14%,
+        40% 14%,
+        32% 23%,
+        32% 38%,
+        100% 38%,
+        100% 100%,
+        0 100%,
+        0 38%
+      );
+    }
+    .controls {
+      padding: 10px 14px;
+      background: #15181c;
+      border-bottom: 1px solid #363b41;
+      flex-wrap: nowrap;
+      gap: 14px;
+    }
+    .controls button {
+      padding: 0;
+      min-height: 30px;
+      border: 0;
+      background: transparent;
+      color: var(--lime);
+    }
+    #expand {
+      color: #fff;
+    }
+    #go svg {
+      width: 29px;
+      height: 29px;
+    }
+    #stop svg {
+      width: 21px;
+      height: 21px;
+    }
+    #stop:disabled,
+    #go:disabled {
+      display: none;
+    }
+    .counter {
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .counter span {
+      color: var(--dim);
+      margin-left: 5px;
+    }
+    .controls select {
+      font-size: 13px;
+      min-height: 32px;
+      padding: 6px 32px 6px 12px;
+      background-position: right 9px center;
+    }
+    #ticks {
+      position: relative;
+      flex: 1;
+      height: 16px;
+      min-width: 20px;
+      --position: 0%;
+    }
+    #ticks:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to right,
+        var(--lime) var(--position),
+        #555b60 var(--position)
+      );
+      mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 7px);
+    }
+    #ticks i {
+      position: absolute;
+      left: var(--position);
+      top: -4px;
+      height: 24px;
+      border-radius: 2px;
+      background: #fff;
+      width: 3px;
+    }
+    .legend {
+      padding: 13px 6px 4px;
+      gap: clamp(12px, 2vw, 42px);
+      font-size: 13px;
+      color: #d2d6d9;
+    }
+    .legend span:before {
+      width: 21px;
+      border-width: 2px;
+      vertical-align: 4px;
+    }
+    .legend span:nth-child(2):before,
+    .legend span:nth-child(4):before {
+      border-top-style: dashed;
+    }
+    .forecast {
+      padding: clamp(15px, 1.45vw, 25px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      background: #0e1013;
+    }
+    .forecast h2 {
+      gap: 11px;
+      font-size: clamp(22px, 1.85vw, 30px);
+      padding-bottom: 11px;
+      line-height: 1.15;
+      border-bottom: 1px solid var(--edge);
+    }
+    .forecast h2 svg {
+      width: 26px;
+      height: 26px;
+    }
+    .stability {
+      margin: 10px 0 1px;
+    }
+    .stability .small {
+      font-size: 15px;
+      font-weight: 550;
+      color: #eef0f1;
+    }
+    .stability .small span {
+      color: var(--dim);
+    }
+    #confidence {
+      font-size: clamp(38px, 3.65vw, 60px);
+      display: block;
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+    }
+    #confidence small {
+      display: inline;
+      font-size: 0.62em;
+      letter-spacing: -0.05em;
+      color: inherit;
+      font-weight: 600;
+    }
+    .meter {
+      height: 43px;
+      display: flex;
+      gap: 5px;
+      align-items: flex-end;
+    }
+    .meter i {
+      width: clamp(6px, 0.57vw, 10px);
+      background: #33373b;
+    }
+    .meter .active {
+      background: var(--lime);
+    }
+    #signal {
+      min-height: 18px;
+      font-size: 12px;
+      line-height: 1.3;
+      margin: 4px 0 8px;
+    }
+    .forecast table {
+      border-top: 1px solid var(--edge);
+      font-size: clamp(14px, 1.08vw, 17px);
+    }
+    .forecast td,
+    .forecast th {
+      padding: clamp(5px, 0.45vw, 9px) 9px;
+    }
+    .forecast .selected {
+      background: #29330d;
+      font-weight: 600;
+    }
+    .forecast .selected td:first-child {
+      box-shadow: inset 3px 0 var(--lime);
+    }
+    .chartHeader {
+      justify-content: space-between;
+      gap: 5px;
+      border-top: 1px solid var(--edge);
+      padding-top: 12px;
+      line-height: 1.2;
+    }
+    .chartHeader small {
+      display: inline;
+    }
+    #range {
+      color: var(--lime);
+    }
+    #trace {
+      height: clamp(55px, 5.1vw, 96px);
+      margin: 9px 0 1px;
+    }
+    .traceScale {
+      display: flex;
+      justify-content: space-between;
+    }
+    .traceScale small {
+      font-size: 11px;
+    }
+    .studioActions {
+      margin-top: 12px;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .studioActions button {
+      flex: 1;
+      min-height: 46px;
+      font-size: 17px;
+      letter-spacing: -0.5px;
+      min-width: 0;
+    }
+    .studioActions:has(#advance:not([hidden])) #capture {
+      display: none;
+    }
+    .studioActions button:after {
+      content: "→";
+      font-size: 21px;
+    }
+    #seeBranch {
+      font-weight: 600;
+      color: var(--lime);
+      font-size: 14px;
+    }
+    .readings {
+      margin: 22px 0 18px;
+      padding: 22px 0;
+      border-block: 1px solid #363b41;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .readings > div {
+      align-items: flex-start;
+      gap: 13px;
+      padding: 0 clamp(9px, 1.7vw, 33px);
+      min-width: 0;
+    }
+    .readings svg {
+      color: var(--lime);
+      flex-shrink: 0;
+      width: 23px;
+      height: 23px;
+    }
+    .readings small {
+      color: #d8dce1;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .readings strong {
+      font-size: clamp(18px, 1.7vw, 27px);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    #pan {
+      font-size: clamp(15px, 1.35vw, 22px);
+    }
+    .chart {
+      margin-top: 15px;
+    }
+    .chart .row {
+      border-top: 1px solid var(--edge);
+      margin-top: 9px;
+      padding-top: 9px;
+    }
+    #contactPanel,
+    .lockbar {
+      padding: 12px 0 0;
+    }
+    #contactPanel select {
+      margin-left: 8px;
+    }
+    #callSummary {
+      padding: 16px 20px;
+    }
+    .chart .lockbar:has(#zones:disabled) {
+      display: none;
+    }
+    #decision {
+      font-size: 15px;
+      color: #dce2e5;
+      margin-bottom: 0;
+    }
+    .pitchGrid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+      gap: 24px;
+    }
+    #locations {
+      overflow: auto;
+      max-height: 450px;
+    }
+    #locations tbody tr:hover,
+    #locations tbody tr:focus {
+      background: #1c302e;
+      color: var(--lime);
+    }
+    @media (max-width: 800px) {
+      .pitchGrid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+    #externalCheck,
+    #unifiedCheck,
+    #branchPanel {
+      scroll-margin-top: 18px;
+    }
+    #externalCheck table td,
+    #externalCheck table th,
+    #unifiedCheck table td,
+    #unifiedCheck table th {
+      padding-inline: 8px;
+    }
+
+    .comparison {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--edge);
+      padding-bottom: 18px;
+    }
+    .comparison h2 {
+      margin-right: auto;
+      font-size: 26px;
+      letter-spacing: -0.04em;
+    }
+    .comparison select {
+      width: auto;
+    }
+    .benchrow {
+      display: grid;
+      grid-template-columns: 155px 1fr 72px 125px;
+      gap: 16px;
+      align-items: center;
+      margin: 13px 0;
+    }
+    .benchrow div {
+      height: 10px;
+      background: #232931;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .benchrow i {
+      display: block;
+      background: var(--cyan);
+      height: 100%;
+    }
+    .benchrow:last-child i {
+      background: var(--lime);
+    }
+    .benchrow:last-child strong {
+      color: var(--lime);
+    }
+    .benchrow span:last-child {
+      color: var(--dim);
+      text-align: right;
+    }
+    .benchrow strong {
+      text-align: right;
+      font-size: 18px;
+    }
+    @media (max-width: 660px) {
+      .benchrow {
+        grid-template-columns: 116px 1fr 55px;
+        gap: 5px;
+        font-size: 13px;
+      }
+      .benchrow strong {
+        font-size: 15px;
+      }
+      .benchrow span:last-child {
+        grid-column: 2/4;
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 1120px) {
+      .layout {
+        grid-template-columns: minmax(0, 2.15fr) minmax(305px, 1fr);
+      }
+      nav {
+        gap: 20px;
+      }
+      .tabs {
+        gap: 21px;
+      }
+      .tabs a {
+        font-size: 14px;
+      }
+      .forecast td,
+      .forecast th {
+        padding: 4px 6px;
+      }
+      .forecast h2 {
+        font-size: 22px;
+      }
+      .forecast {
+        padding: 13px;
+      }
+      .forecast .stability {
+        margin-top: 7px;
+      }
+      .readings > div {
+        gap: 8px;
+        padding: 0 10px;
+      }
+      .readings small {
+        font-size: 12px;
+      }
+      .legend {
+        font-size: 12px;
+      }
+      .chartHeader {
+        font-size: 13px;
+      }
+    }
+    @media (max-width: 910px) {
+      nav {
+        flex-wrap: wrap;
+        height: auto;
+        gap: 2px;
+        padding: 12px 0 0;
+      }
+      .tabs {
+        order: 3;
+        width: 100%;
+        height: 44px;
+      }
+      nav .brand:first-child {
+        border: 0;
+        padding: 0;
+      }
+      .layout,
+      .chart {
+        grid-template-columns: 1fr;
+      }
+      .title {
+        padding: 13px 0;
+      }
+      .titleName {
+        gap: 12px;
+      }
+      .choice select {
+        min-height: 37px;
+        font-size: 13px;
+      }
+      .readings {
+        grid-template-columns: repeat(3, 1fr);
+        row-gap: 21px;
+      }
+      .readings > div:nth-child(3n) {
+        border: 0;
+      }
+      .forecast {
+        padding: 18px;
+      }
+      .forecast td,
+      .forecast th {
+        padding: 8px 11px;
+      }
+      .legend {
+        justify-content: space-between;
+      }
+      .chartHeader {
+        font-size: 16px;
+      }
+    }
+    @media (max-width: 600px) {
+      nav,
+      main {
+        width: 93%;
+      }
+      nav .brand:first-child {
+        font-size: 21px;
+        gap: 8px;
+      }
+      .brand i {
+        width: 21px;
+        height: 16px;
+      }
+      .tabs {
+        height: 39px;
+        gap: 22px;
+      }
+      .tabs a {
+        font-size: 13px;
+      }
+      .tools {
+        gap: 6px;
+      }
+      .tools button,
+      .pick {
+        font-size: 12px;
+        padding: 7px 9px;
+        gap: 5px;
+        min-height: 34px;
+      }
+      #camera {
+        font-size: 0;
+        gap: 0;
+      }
+      h1 {
+        font-size: 27px;
+      }
+      .title {
+        gap: 10px;
+      }
+      .title .tools {
+        display: grid;
+        grid-template-columns: 36fr 64fr;
+        width: 100%;
+      }
+      .choice svg {
+        display: none;
+      }
+      .choice select {
+        padding: 5px 23px 5px 8px;
+        font-size: 12px;
+        background-position: right 6px center;
+      }
+      #state,
+      #clock {
+        font-size: 11px;
+        padding: 4px 7px;
+        top: 9px;
+      }
+      #state {
+        left: 9px;
+      }
+      #clock {
+        right: 9px;
+      }
+      .legend {
+        font-size: 11px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .controls {
+        gap: 9px;
+        padding: 8px;
+      }
+      .counter {
+        font-size: 12px;
+      }
+      #duration {
+        display: none;
+      }
+      .readings {
+        grid-template-columns: 1fr 1fr;
+      }
+      .readings > div:nth-child(3) {
+        border-right: 1px solid var(--edge);
+      }
+      .readings > div:nth-child(even) {
+        border: 0;
+      }
+      .readings svg {
+        width: 19px;
+      }
+      .forecast h2 {
+        font-size: 21px;
+      }
+      .forecast {
+        padding: 14px;
+      }
+      .forecast td,
+      .forecast th {
+        padding: 5px 6px;
+      }
+      #contactPanel select {
+        max-width: 100%;
+        margin: 7px 0 0;
+      }
+      #callSummary {
+        padding: 12px;
+      }
+      .fork > div {
+        min-width: 0;
+      }
+    }
+    .tabs {
+      height: 100%;
+    }
+    .tabs a {
+      font-size: 17px;
+    }
+    .tabs a[aria-current] {
+      font-weight: 650;
+    }
+    .studioActions:has(#startAnalysis:not([hidden])) #capture {
+      display: none;
+    }
+    .studioActions:has(#advance:not([hidden])) #startAnalysis {
+      display: none;
+    }
+    #verdict {
+      border-block: 1px solid var(--edge);
+      padding: 10px 0;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+    #verdict small {
+      margin-bottom: 6px;
+    }
+    #resultForecast {
+      color: var(--lime);
+    }
+    #resultLinear {
+      color: #ffb35c;
+    }
+    .forecast:has(#verdict:not([hidden]))
+      :is(.chartHeader, #trace, .traceScale) {
+      display: none;
+    }
+    @media (max-width: 1120px) {
+      .tabs a {
+        font-size: 14px;
+      }
+    }
+    @media (max-width: 910px) {
+      .tabs {
+        height: 45px;
+      }
+    }
+    @media (max-width: 600px) {
+      .tabs a {
+        font-size: 13px;
+      }
+      .tabs {
+        height: 39px;
+      }
+    }
+    @media (min-width: 1110px) and (max-aspect-ratio: 8/5) {
+      nav > .brand:first-child {
+        font-size: 31px;
+      }
+      .tabs a {
+        font-size: 18px;
+      }
+    }
+    @media (min-width: 1020px) and (min-aspect-ratio: 8/5) {
+      nav {
+        height: 56px;
+        min-height: 56px;
+      }
+      .title {
+        padding: 12px 0;
+        margin-bottom: 14px;
+      }
+      h1 {
+        font-size: 32px;
+      }
+      .choice select {
+        min-height: 38px;
+      }
+      .readings {
+        margin-top: 14px;
+        padding: 16px 0;
+      }
+      .forecast {
+        padding: 15px 19px;
+      }
+      .forecast h2 {
+        padding-bottom: 8px;
+      }
+      .stability {
+        margin-top: 7px;
+      }
+      #confidence {
+        font-size: 43px;
+      }
+      .forecast td,
+      .forecast th {
+        padding-block: 5px;
+      }
+      #trace {
+        height: 56px;
+      }
+      .controls {
+        padding-block: 8px;
+      }
+      .legend {
+        padding-top: 10px;
+      }
+    }
+    .tabs {
+      align-items: stretch;
+    }
+    .tabs a {
+      height: 100%;
+    }
+    .tabs a[aria-current]:after {
+      bottom: 0;
+    }
+    #secondChance .title {
+      margin-bottom: 18px;
+    }
+    .replays {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+    .replays figure {
+      margin: 0;
+      position: relative;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #0d1013;
+      border: 1px solid var(--edge);
+    }
+    .replays video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: contain;
+    }
+    .replays figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 17px;
+      font-weight: 600;
+    }
+    .replays figcaption span {
+      font-size: 13px;
+      font-weight: 450;
+      color: var(--dim);
+    }
+    .replays .simulated figcaption {
+      color: var(--lime);
+    }
+    .dualTime {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin: 20px 0 22px;
+    }
+    .dualTime progress {
+      height: 6px;
+      flex: 1;
+      min-width: 35px;
+      accent-color: var(--lime);
+    }
+    .dualTime button {
+      min-width: 132px;
+    }
+    .ways {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .ways button {
+      border-color: var(--edge);
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: start;
+      justify-content: flex-start;
+      gap: 12px;
+      text-align: left;
+      white-space: normal;
+      padding: 18px;
+      background: var(--panel);
+      font-size: 18px;
+    }
+    .ways button span:first-child {
+      font: 500 13px monospace;
+      color: var(--dim);
+      margin-top: 3px;
+    }
+    .ways button small {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-top: 7px;
+    }
+    .ways button[aria-pressed="true"] {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: #171d0e;
+    }
+    .ways button[aria-pressed="true"] span:first-child {
+      color: var(--lime);
+    }
+    #secondChance .explain {
+      font-size: 15px;
+      color: #c4cdd2;
+      margin: 20px 0;
+      max-width: 96ch;
+    }
+    #secondChance .tag {
+      font-size: 14px;
+      color: var(--lime);
+    }
+    #secondChance .notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--edge);
+      margin: 22px 0;
+      padding-top: 10px;
+    }
+    #secondChance .notice a {
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    @media (max-width: 800px) {
+      .ways,
+      .replays {
+        grid-template-columns: 1fr;
+      }
+      .ways button {
+        padding: 13px;
+      }
+      .ways button small {
+        font-size: 13px;
+      }
+      .dualTime {
+        gap: 11px;
+      }
+      .dualTime button {
+        min-width: auto;
+      }
+      .replays figcaption {
+        font-size: 14px;
+      }
+      .replays figcaption span {
+        font-size: 12px;
+      }
+      #secondChance .notice {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <a class="brand" href="/live"><i></i>Foresight</a>
+      <div class="tabs">
+        <a aria-current="page" href="#match">Match studio</a
+        ><a href="#secondChance">Second Chance</a
+        ><a href="#externalCheck">Benchmarks</a>
+      </div>
+      <div class="tools">
+        <button id="camera" aria-label="Camera">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path
+              d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"
+            />
+            <circle cx="12" cy="13" r="4" /></svg
+          >Camera</button
+        ><label class="pick primary" tabindex="0"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M12 16V3m-6 6 6-6 6 6M3 20h18" /></svg
+          >Upload video<input hidden type="file" id="file" accept="video/*"
+        /></label>
+      </div>
+    </nav>
+  </header>
+  <main id="secondChance" hidden>
+    <div class="row title">
+      <div class="titleName"><h1>Second Chance</h1></div>
+      <span class="tag">FastPAN2 · Precomputed simulations</span>
+    </div>
+    <div class="row">
+      <h2>What if the next touch changed?</h2>
+      <small>Football drill · Separate from the live upload</small>
+    </div>
+    <p class="explain">
+      Start from the same formation. Compare the next five seconds of the match
+      with a tactical simulation. Choose which move to try below.
+    </p>
+    <div class="replays">
+      <figure>
+        <video
+          id="realPlay"
+          muted
+          playsinline
+          preload="none"
+          aria-label="Recorded football drill"
+        ></video>
+        <figcaption>
+          Recording<span id="offsetLabel">Original match</span>
+        </figcaption>
+      </figure>
+      <figure class="simulated">
+        <video
+          id="modelPlay"
+          muted
+          playsinline
+          preload="none"
+          aria-label="Simulated football drill"
+        ></video>
+        <figcaption id="modelCaption">FastPAN2</figcaption>
+      </figure>
+    </div>
+    <div class="dualTime">
+      <button class="primary" id="playPair">Play both</button
+      ><progress
+        id="pairProgress"
+        max="5"
+        value="0"
+        aria-label="Seconds elapsed"
+      ></progress
+      ><small id="pairTime">0.0 / 5.0 s</small>
+    </div>
+    <div class="ways" aria-label="Choose the instruction to simulate">
+      <button data-way="turn" aria-pressed="true">
+        <span>01</span
+        ><span
+          >Turn toward goal<small
+            >Lime takes possession and drives left under pressure.</small
+          ></span
+        >
+      </button>
+      <button data-way="wide" aria-pressed="false">
+        <span>02</span
+        ><span
+          >Switch wide<small
+            >Lime passes diagonally right toward the near wing.</small
+          ></span
+        >
+      </button>
+      <button data-way="steal" aria-pressed="false">
+        <span>03</span
+        ><span
+          >Intercept<small
+            >Red cuts out the pass and plays back across halfway.</small
+          ></span
+        >
+      </button>
+    </div>
+    <div class="notice">
+      <p class="note" id="pairNote" role="status">
+        The instructions describe the requested moves. Generated outcomes are
+        excluded from accuracy scores.
+      </p>
+      <a href="/football#play">Detailed replay ↗</a>
+    </div>
+  </main>
+  <main id="match">
+    <div class="row title">
+      <div class="titleName">
+        <h1>Match studio</h1>
+        <span class="local">Local</span>
+      </div>
+      <div class="tools">
+        <div class="choice">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path
+              d="m12 7 5 4-2 5H9l-2-5Zm0 0V2M7 11l-5-1m7 6-3 4m9-4 3 4m-1-9 5-1"
+            /></svg
+          ><select id="example" aria-label="Sample video">
+            <option value="football">Football</option>
+            <option value="basketball">Basketball</option>
+            <option value="tennis">Tennis</option>
+          </select>
+        </div>
+        <div class="choice">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <circle cx="12" cy="5" r="3" />
+            <circle cx="5" cy="18" r="3" />
+            <circle cx="19" cy="18" r="3" />
+            <path d="M10 7 6 15m8-8 4 8M8 18h8" /></svg
+          ><select id="model" aria-label="Detection model">
+            <option value="impact">Automatic · player contact</option>
+            <option value="studiohd">HD · player contact</option>
+            <option value="league">HD · football joint scan (slower)</option>
+            <option value="rush">Compact · player flow</option>
+            <option value="realtime">HD · player flow</option>
+            <option value="studiofast">HD · single scan</option>
+            <option value="fastmulti">Automatic · Core ML trial</option>
+            <option value="multi">Automatic · four detectors</option>
+            <option value="court">All sports · court detector</option>
+            <option value="unified">All sports · experimental</option>
+            <option selected value="base">Original detector</option>
+            <option value="refined">Football · refined</option>
+            <option value="broadcast">HD football</option>
+            <option value="adaptive">Auto + cricket</option>
+            <option value="motion">Cricket motion</option>
+            <option value="accelerated">Cricket motion · Core ML</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="layout">
+      <section id="stage">
+        <div class="frame">
+          <canvas
+            id="screen"
+            width="1280"
+            height="720"
+            aria-label="Current frame with ball and player forecasts"
+          ></canvas
+          ><span id="state">Loading</span><span id="clock">Frame —</span>
+        </div>
+        <div class="controls">
+          <button id="go" title="Start playback" aria-label="Start">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M5 3l15 9-15 9Z" fill="currentColor" />
+            </svg>
+          </button>
+          <button id="stop" title="Stop playback" aria-label="Stop" disabled>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <rect
+                x="5"
+                y="5"
+                width="14"
+                height="14"
+                rx="2"
+                fill="currentColor"
+              />
+            </svg>
+          </button>
+          <div class="counter">
+            <b id="elapsed">00:00.000</b><span id="duration"></span>
+          </div>
+          <div
+            id="ticks"
+            role="progressbar"
+            aria-label="Recording progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <i></i>
+          </div>
+          <select id="hz" aria-label="Forecast horizon">
+            <option value="0">100 ms</option>
+            <option value="1">250 ms</option>
+            <option selected value="2">500 ms</option>
+            <option value="3">1 second</option>
+            <option value="4">2 seconds</option></select
+          ><button aria-label="Full screen" title="Full screen" id="expand">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" />
+            </svg>
+          </button>
+        </div>
+        <div class="legend">
+          <span style="--mark: var(--lime)">Combined forecast</span
+          ><span style="--mark: #ffb35c">Straight line</span
+          ><span style="--mark: var(--cyan)">Player paths</span
+          ><span style="--mark: white">Possible paths</span>
+        </div>
+      </section>
+      <aside class="panel pad forecast">
+        <h2>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 1v5m0 12v5M1 12h5m12 0h5" /></svg
+          >Ball forecast
+        </h2>
+        <div class="row stability">
+          <div>
+            <div class="small">
+              Stability
+              <span
+                title="Track consistency, not the probability that the forecast is correct."
+                >ⓘ</span
+              >
+            </div>
+            <b id="confidence">—</b>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <i style="height: 20%"></i><i style="height: 30%"></i
+            ><i style="height: 40%"></i><i style="height: 50%"></i
+            ><i style="height: 60%"></i><i style="height: 70%"></i
+            ><i style="height: 80%"></i><i style="height: 90%"></i
+            ><i style="height: 100%"></i>
+          </div>
+        </div>
+        <div id="signal" class="small">Waiting for a track</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Horizon</th>
+              <th>Position (px)</th>
+              <th>Drift</th>
+            </tr>
+          </thead>
+          <tbody id="pred"></tbody>
+        </table>
+
+        <div class="chartHeader">
+          <b>Tracking drift <small>(live)</small></b
+          ><small id="range"></small>
+        </div>
+        <canvas
+          id="trace"
+          width="900"
+          height="160"
+          aria-label="Live drift, in pixels"
+        ></canvas>
+        <div class="traceScale">
+          <small id="firstFrame">Frame 0</small><small>Latest frame</small>
+        </div>
+        <div id="verdict" hidden>
+          <small id="resultTime"></small>
+          <div class="row">
+            <span>Combined <b id="resultForecast"></b></span
+            ><span>Straight <b id="resultLinear"></b></span>
+          </div>
+        </div>
+        <div class="studioActions">
+          <button class="primary" id="startAnalysis">Start analysis</button>
+          <button class="primary" id="capture" disabled>
+            Lock next forecast</button
+          ><button hidden class="primary" id="advance">Reveal recording</button>
+          <a id="seeBranch" hidden href="#branchPanel">Change the play ↗</a>
+        </div>
+      </aside>
+    </div>
+    <div class="readings" id="readings">
+      <div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M7 21h10m-5-4v4" />
+        </svg>
+        <div><small>Frame rate</small><strong id="m0">—</strong></div>
+      </div>
+      <div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <rect x="5" y="5" width="14" height="14" rx="2" />
+          <rect x="9" y="9" width="6" height="6" />
+          <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14 0h3m-3-6h3" />
+        </svg>
+        <div><small>Processing</small><strong id="m1">—</strong></div>
+      </div>
+      <div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <circle cx="12" cy="14" r="8" />
+          <path d="M10 2h4m-2 0v4m0 4v4l2 1m4-7 2-2" />
+        </svg>
+        <div><small>Latency</small><strong id="m2">—</strong></div>
+      </div>
+      <div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <circle cx="9" cy="8" r="4" />
+          <path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6" />
+        </svg>
+        <div><small>People</small><strong id="m3">—</strong></div>
+      </div>
+      <div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path d="M3 19a10 10 0 1 1 18 0M12 15l5-6" />
+          <circle cx="12" cy="15" r="1" />
+        </svg>
+        <div><small>Ball speed</small><strong id="velocity">—</strong></div>
+      </div>
+      <div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <rect x="2" y="5" width="14" height="14" rx="2" />
+          <path d="m16 10 6-4v12l-6-4" />
+        </svg>
+        <div><small>Camera shift</small><strong id="pan">—</strong></div>
+      </div>
+    </div>
+    <div class="panel pad" id="callSummary">
+      <div class="row">
+        <div class="tools">
+          <label
+            ><input type="checkbox" id="autoPause" /> Pause before
+            contact</label
+          >
+          <label
+            ><input type="checkbox" id="speed" /> Speed test · 50 FPS cap</label
+          >
+        </div>
+        <a class="small" href="/live?sport=cricket&amp;model=adaptive"
+          >Try cricket ↗</a
+        >
+        <button id="mapPitch" hidden>Map locked players</button>
+        <a hidden class="small" id="receipt" download="forecast.json"
+          >Save prediction ↓</a
+        >
+      </div>
+      <p id="decision" aria-live="polite" class="note">
+        Choose a horizon before playback. Lock a prediction to compare it with
+        the recording.
+      </p>
+      <div id="lockedComparison" hidden></div>
+      <section hidden id="mapOutput">
+        <p class="note" id="mapReport" role="status"></p>
+        <div class="pitchGrid">
+          <canvas
+            id="pitchPlot"
+            hidden
+            width="1050"
+            height="680"
+            style="width: min(100%, 700px); height: auto"
+            aria-label="Supported positions on a reference football pitch"
+          ></canvas>
+          <div id="locations"></div>
+        </div>
+        <p class="note" id="mapScale"></p>
+      </section>
+    </div>
+    <section hidden id="branchPanel" class="panel pad">
+      <div class="row">
+        <h2>Second Chance</h2>
+        <small>FastPAN2 · 5 second simulation</small>
+      </div>
+      <div class="fork">
+        <canvas
+          width="1280"
+          height="720"
+          id="board"
+          aria-label="Anonymous player positions and adjusted passing angle"
+        ></canvas>
+        <div>
+          <p class="note">
+            Adjust the pass or move a player on the locked formation. Orange
+            shows the original velocity. Lime shows your change.
+          </p>
+          <label
+            >Pass angle <b id="angleValue"></b
+            ><input type="range" id="angle" min="-60" max="60" value="0"
+          /></label>
+          <label
+            >Move
+            <select id="player"></select
+          ></label>
+          <label
+            >Horizontal<input id="dx" type="range" min="-50" max="50" value="0"
+          /></label>
+          <label
+            >Vertical<input id="dy" type="range" min="-50" max="50" value="0"
+          /></label>
+          <button id="generate" class="primary" disabled>
+            Generate with FastPAN2
+          </button>
+          <p class="note" id="branchStatus">
+            Uses Reactor credits. Only the anonymous formation and motion
+            instructions leave this device. The simulation is unscored.
+          </p>
+        </div>
+      </div>
+      <video
+        controls
+        muted
+        playsinline
+        hidden
+        id="future"
+        style="width: 100%"
+      ></video>
+    </section>
+
+    <div class="chart">
+      <div class="panel pad">
+        <h2>Playback details</h2>
+        <div class="row"><small>Visible surface</small><b id="field">—</b></div>
+        <div class="row"><small>Frames tracked</small><b id="m4">—</b></div>
+        <div class="row"><small>Revisions</small><b id="m5">—</b></div>
+        <div id="contactPanel" class="pad" hidden>
+          <label
+            >Explore a path
+            <select id="scenario" aria-label="Alternative trajectory">
+              <option value="all">All paths</option>
+              <option value="free">No contact</option>
+              <option value="carry">Player takes possession</option>
+              <option value="ricochet">Ball deflects</option>
+              <option value="flight">Ball in flight</option>
+              <option value="bending">Curved flight</option>
+              <option value="settle">Ball stops</option>
+            </select>
+          </label>
+          <p class="note" id="hypothesis"></p>
+        </div>
+        <div class="lockbar">
+          <label class="small"
+            ><input id="zones" type="checkbox" disabled /> Show football error
+            zones</label
+          >
+          <p hidden class="note" id="coverage"></p>
+        </div>
+
+        <p class="note">
+          Drift compares the forecast with a later detection. Both can be wrong.
+          Positions use 720p pixels. Gaps mark missing comparisons.
+        </p>
+      </div>
+      <section class="panel pad">
+        <h2>Track changes</h2>
+        <div id="events">Start a video to see changes.</div>
+      </section>
+    </div>
+    <p class="note" id="status" role="status"></p>
+    <p class="note">
+      Cricket ·
+      <a
+        href="https://github.com/hemanth-sunkireddy/Cricket-Ball-Tracking/tree/b0f1002694944abaedfe659bded72e1715c46faa/test_dataset"
+        >Source deliveries</a
+      >
+      · Earlier FastPAN2 simulations <a href="/cricket/43">delivery 13</a> and
+      <a href="/cricket/52">delivery 9</a> are unscored.
+    </p>
+    <details id="broadcastCheck" class="panel pad" hidden>
+      <summary style="cursor: pointer">HD football · six matches</summary>
+      <div id="broadcast" style="overflow: auto"></div>
+    </details>
+    <details id="cricketCheck" class="panel pad">
+      <summary style="cursor: pointer">
+        Cricket specialist · transfer check
+      </summary>
+      <div id="specialist" style="overflow: auto"></div>
+    </details>
+    <section class="panel pad" id="externalCheck" style="margin: 16px 0">
+      <div class="comparison" hidden id="trainingChart">
+        <div class="row">
+          <h2>Do simulated plays help?</h2>
+          <select id="benchSport" aria-label="Benchmark sport"></select>
+          <select id="benchHorizon" aria-label="Forecast horizon"></select>
+        </div>
+        <p class="note" id="benchInfo"></p>
+        <div id="benchBars" aria-live="polite"></div>
+        <p class="note">
+          Unified detector · Repeat evaluation on the same clips. Each training
+          variant adds simulated tracks to real footage. PAN 2 tracks come from
+          published samples. Misses include missing forecasts.
+        </p>
+      </div>
+      <div class="row">
+        <h2>New footage</h2>
+        <a id="openStudy" class="small" hidden href="#tennisStudy"
+          >Tennis · compare predictors ↓</a
+        >
+        <a class="small" href="/live/unified">Raw comparisons ↗</a>
+      </div>
+      <p class="note">
+        Each pair uses the same frames and a 32 px tolerance at 720p. Wrong and
+        missing positions count as failures. The football test uses action
+        stills. The other tests use continuous video.
+      </p>
+      <div style="overflow: auto" id="externalTable"></div>
+      <p class="note">
+        Football · six additional fixtures, with 36 unlabeled images. Basketball
+        · four LaSOT drills or street play clips, including multiple balls.
+        Tennis · four 2026 games at 59.94 Hz. Of 656 frames, 486 lack
+        annotations and 22 have ambiguous targets. No two-second pair was
+        scorable. The known-sport rows use 16 additional LaSOT clips with the
+        sport supplied to both models and nominal 30 Hz timing. Scores are
+        specific to each source.
+      </p>
+    </section>
+    <section class="panel pad" id="transferStudy" hidden style="margin-bottom:16px">
+      <div class="row">
+        <h2>Can the same model switch sports?</h2>
+        <a class="small" href="/live/transfer">Source counts ↗</a>
+      </div>
+      <p id="transferProtocol" class="note"></p>
+      <div id="transferDetection" style="overflow:auto"></div>
+      <div class="row" style="margin-top:24px">
+        <h2>Trajectory comparison</h2>
+        <select id="transferSport" aria-label="Transfer sport">
+          <option value="tabletennis">Table tennis</option>
+          <option value="tennis">Tennis</option>
+          <option value="badminton">Badminton</option>
+        </select>
+        <select id="transferMode" aria-label="Transfer scoring rule">
+          <option value="paired">Start and end</option>
+          <option value="endpoint">Endpoint only</option>
+        </select>
+      </div>
+      <p class="note" id="transferExplanation"></p>
+      <div id="transferGrid" style="overflow:auto"></div>
+      <p class="note">The model chooses among football, basketball, cricket and tennis from pixels alone.
+        Table tennis and badminton test transfer without retraining. Published PAN 2 samples and
+        FastPAN2 simulations contributed to training. Empty cells have no eligible labels.</p>
+    </section>
+    <section id="cameraStudy" hidden class="panel pad" style="margin-bottom:16px">
+      <div class="row">
+        <h2>Compact model · camera test</h2>
+        <a href="/live/telemetry" class="small">Timing logs ↗</a>
+      </div>
+      <p class="note">30 seconds per sport at 30 Hz in Chrome, with looping recordings.
+        Latency starts at browser capture and ends at canvas drawing. The next animation callback
+        measures display cadence. Physical sensor and monitor delays are outside this test.</p>
+      <div id="cameraScores" style="overflow:auto"></div>
+      <p class="note">Forecast coverage counts processed frames with an estimate, including incorrect ones.
+        Startup includes loading the networks. Later clips share compiled networks.</p>
+    </section>
+    <section class="panel pad" id="basketStudy" hidden style="margin-bottom:16px">
+      <div class="row">
+        <h2>Basketball · external stills</h2>
+        <a class="small" href="/live/basketball-report">Source counts ↗</a>
+      </div>
+      <div id="basketScores" style="overflow:auto"></div>
+      <p class="note">Known sport, one frame at a time. The new classifier scores high-resolution crops.
+        A hit is within 32 px at 720p. The six frames without labels are excluded from hit rates.
+        These stills do not measure continuous tracking.</p>
+    </section>
+    <section class="panel pad" id="footballStudy" hidden style="margin-bottom:16px">
+      <div class="row">
+        <h2>Football · external HD test</h2>
+        <a class="small" href="/live/football-report">Source counts ↗</a>
+      </div>
+      <p id="footballDelta" class="note"></p>
+      <div id="footballComparison" style="overflow:auto"></div>
+      <p class="note">
+        We locked predictions before fetching labels. A hit is within 32 pixels at 720p.
+        Timing covers detection alone under shared load. Clip IDs may share a match.
+        The joint scan uses new training data and a different detector configuration.
+      </p>
+      <details>
+        <summary>All clips, including regressions</summary>
+        <div id="footballClips" style="overflow:auto"></div>
+      </details>
+    </section>
+    <section
+      class="panel pad"
+      id="tennisStudy"
+      hidden
+      style="scroll-margin-top: 18px"
+    >
+      <div class="row">
+        <h2>Tennis · external test</h2>
+        <a class="small" href="/live/tennis-report">Source counts ↗</a>
+      </div>
+      <p class="note" id="tennisProtocol"></p>
+      <div style="overflow: auto" id="tennisDetection"></div>
+      <p class="note">
+        The source does not document a missing-ball marker. We reviewed three
+        corner labels per video. None of those 30 positions contained a visible
+        ball. Both scoring rules appear here.
+      </p>
+      <details>
+        <summary>Detection by video</summary>
+        <div id="tennisClips" style="overflow: auto"></div>
+      </details>
+      <div class="row" style="margin: 24px 0 10px">
+        <h2>Forecast accuracy</h2>
+        <select id="tennisPolicy" aria-label="Tennis label policy">
+          <option value="literal">All labeled frames</option>
+          <option value="report">Exclude corner cluster</option>
+        </select>
+      </div>
+      <div id="tennisForecast" style="overflow: auto"></div>
+      <p class="note">
+        A hit requires the start and endpoint to be within 32 px at 720p.
+        Missing forecasts count as misses. The OpenCV Kalman filter uses the
+        same HD detections. We ran external baselines after locking Foresight’s
+        predictions.
+      </p>
+    </section>
+    <details class="panel pad" id="unifiedCheck">
+      <summary style="cursor: pointer">
+        All sports · experimental detector
+      </summary>
+      <div id="jointResults" style="overflow: auto"></div>
+      <div id="unifiedResults" style="overflow: auto"></div>
+    </details>
+    <div class="row section" id="audit">
+      <h2>Frozen evaluation</h2>
+      <a href="/live/selection">Sampling plan ↗</a>
+    </div>
+    <section class="panel pad" id="results">Loading evaluation…</section>
+    <div class="section row">
+      <h2>Speed and tracking checks</h2>
+      <a href="/live/telemetry">Raw timings ↗</a>
+    </div>
+    <section class="panel pad" id="telemetry"></section>
+    <footer class="note">
+      The live predictor uses local weights. Camera delay starts when the
+      browser reads each frame. Sensor and device buffering are excluded.
+      Confidence is a stability score, not a calibrated probability. Flight and
+      spin are hypothetical. Person boxes refresh every third frame with optical
+      flow in between. Camera and field estimates use image motion and visible
+      boundaries. Local files run frame by frame without audio.
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      text = (id, v) => ($(id).textContent = v),
+      c = $("screen").getContext("2d"),
+      trace = $("trace").getContext("2d"),
+      times = [100, 250, 500, 1000, 2000],
+      labels = ["100 ms", "250 ms", "500 ms", "1 s", "2 s"],
+      lime = "#d0fc35",
+      cyan = "#62d8ff",
+      dash = "—";
+    let file = null,
+      job = null,
+      latest = null,
+      bitmap = null,
+      historyRows = [],
+      events = [],
+      count = 0,
+      first = 0,
+      last = 0,
+      delays = [],
+      calc = [],
+      rate = 0,
+      mode = "sample",
+      camera = null,
+      changes = 0;
+    const pct = (v, n) => (n ? ((100 * (v || 0)) / n).toFixed(1) + "%" : dash);
+    const readings = [
+      "Displayed FPS",
+      "Inference",
+      "To canvas",
+      "People",
+      "Frames tracked",
+      "Revisions",
+    ];
+    let frameCount = 0,
+      trails = new Map();
+    function playerTrails(row) {
+      const next = new Map();
+      for (const player of row.players) {
+        if (player.id == null) continue;
+        const point = [player.x, player.y + player.h / 2],
+          prior = trails.get(player.id);
+        const continuous =
+          prior &&
+          prior.frame === row.frame - 1 &&
+          Math.hypot(
+            point[0] - prior.points.at(-1)[0],
+            point[1] - prior.points.at(-1)[1],
+          ) < Math.max(12, player.h);
+        const points = continuous
+          ? prior.points.slice(-Math.round(2 * rate))
+          : [];
+        points.push(point);
+        next.set(player.id, { frame: row.frame, points });
+      }
+      trails = next;
+    }
+    function playerTrail(id) {
+      const points = trails.get(id)?.points;
+      if (!points || points.length < 2) return;
+      const a = points[0],
+        b = points.at(-1);
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 3) return;
+      const ink = c.createLinearGradient(...a, ...b);
+      ink.addColorStop(0, "#57e4f208");
+      ink.addColorStop(1, "#57e4f2");
+      line(points, ink, 3.5);
+    }
+    function arrow(points, color) {
+      const end = points.at(-1),
+        prev = points.at(-2);
+      if (Math.hypot(end[0] - prev[0], end[1] - prev[1]) < 10) return;
+      c.save();
+      c.translate(...end);
+      c.rotate(Math.atan2(end[1] - prev[1], end[0] - prev[0]));
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(-11, 5);
+      c.lineTo(-9, 0);
+      c.lineTo(-11, -5);
+      c.closePath();
+      c.fillStyle = color;
+      c.fill();
+      c.restore();
+    }
+    const stamp = (seconds) =>
+      String(Math.floor(seconds / 60)).padStart(2, "0") +
+      ":" +
+      (seconds % 60).toFixed(3).padStart(6, "0");
+    function progress(n = 0) {
+      text("elapsed", stamp(rate ? n / rate : 0));
+      text(
+        "duration",
+        frameCount && rate ? " / " + stamp(frameCount / rate) : "",
+      );
+      const percent = frameCount ? Math.min(100, (100 * n) / frameCount) : 0;
+      $("ticks").style.setProperty("--position", percent + "%");
+      $("ticks").setAttribute("aria-valuenow", Math.round(percent));
+    }
+    $("expand").onclick = async () => {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if ($("stage").requestFullscreen)
+        await $("stage").requestFullscreen();
+    };
+    document.querySelector(".pick").onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        $("file").click();
+      }
+    };
+    const percentile = (a, p) =>
+      a.length
+        ? [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) * p)]
+        : 0;
+    function line(points, color, width, dotted = false) {
+      if (points.length < 2) return;
+      c.beginPath();
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.setLineDash(dotted ? [9, 7] : []);
+      points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.stroke();
+      c.setLineDash([]);
+    }
+    function dot(p, color, r) {
+      c.beginPath();
+      c.arc(...p, r, 0, 2 * Math.PI);
+      c.strokeStyle = "#121820";
+      c.lineWidth = 2;
+      c.fillStyle = color;
+      c.fill();
+      c.stroke();
+    }
+    let gateId = null,
+      commit = null,
+      pauseTime = 0,
+      receiptUrl = null,
+      branchId = 0;
+    const localHeaders = { "X-Foresight": "local" };
+    $("mapPitch").onclick = async () => {
+      const snapshot = commit;
+      if (!snapshot || !gateId) return;
+      $("mapPitch").disabled = true;
+      $("mapOutput").hidden = false;
+      $("pitchPlot").hidden = true;
+      $("locations").replaceChildren();
+      text("mapScale", "");
+      text("mapReport", "Finding pitch markings in the locked frame…");
+      try {
+        const response = await fetch(
+          "/live/pitch/" + gateId + "?lock=" + snapshot.origin.lock.sha256,
+          { method: "POST", headers: localHeaders },
+        );
+        if (!response.ok)
+          throw Error("Pitch inspection unavailable. Try a new lock.");
+        const data = await response.json();
+        if (snapshot !== commit || data.frame !== snapshot.info.frame) return;
+        if (!data.size_m) {
+          text(
+            "mapReport",
+            "Too few reliable pitch markings in this frame. Player positions remain in pixels.",
+          );
+          return;
+        }
+        const [length, width] = data.size_m;
+        const players = data.players.filter((p) => p.supported && p.xy_m);
+        const dim = (k) => {
+          const t = data.estimates?.[k];
+          return t?.plausible ? t.raw_m.toFixed(1) + " m" : "unresolved";
+        };
+        text(
+          "mapReport",
+          "Frame " +
+            data.frame +
+            " · " +
+            players.length +
+            " of " +
+            snapshot.origin.players.length +
+            " players inside the marked area · " +
+            data.inliers +
+            " pitch markings · " +
+            Math.round(data.latency_ms) +
+            " ms",
+        );
+        text(
+          "mapScale",
+          "Reference pitch " +
+            length +
+            " × " +
+            width +
+            " m. Estimated length " +
+            dim("length") +
+            ", width " +
+            dim("width") +
+            ". Dots show estimated foot positions. Airborne balls are excluded.",
+        );
+        const canvas = $("pitchPlot"),
+          g = canvas.getContext("2d");
+        canvas.hidden = false;
+        g.setTransform(
+          canvas.width / length,
+          0,
+          0,
+          canvas.height / width,
+          0,
+          0,
+        );
+        g.fillStyle = "#103d33";
+        g.fillRect(0, 0, length, width);
+        g.strokeStyle = "#759f92";
+        g.lineWidth = 0.22;
+        g.strokeRect(0, 0, length, width);
+        g.strokeRect(0, 0, length / 2, width);
+        g.beginPath();
+        g.arc(length / 2, width / 2, 9.15, 0, 2 * Math.PI);
+        g.stroke();
+        for (const end of [0, length]) {
+          const dir = end ? -1 : 1;
+          for (const [depth, span] of [
+            [16.5, 40.32],
+            [5.5, 18.32],
+          ])
+            g.strokeRect(end, (width - span) / 2, dir * depth, span);
+        }
+        function markPlayer(p, fill, radius) {
+          g.fillStyle = fill;
+          g.beginPath();
+          g.arc(...p.xy_m, radius, 0, 2 * Math.PI);
+          g.fill();
+        }
+        for (const p of players) markPlayer(p, lime, 0.85);
+        if (players.length) {
+          $("locations").innerHTML =
+            table(
+              ["Track", "Length (m)", "Width (m)"],
+              players.map((p) => [
+                Math.abs(p.id),
+                ...p.xy_m.map((x) => x.toFixed(1)),
+              ]),
+            ) +
+            '<p class="note">Select a row to locate a player. Distances start at the far left corner of the reference pitch.</p>';
+          const base = g.getImageData(0, 0, canvas.width, canvas.height);
+          for (const [i, row] of [
+            ...$("locations").querySelectorAll("tbody tr"),
+          ].entries()) {
+            row.tabIndex = 0;
+            row.onfocus = row.onmouseenter = () => {
+              g.putImageData(base, 0, 0);
+              markPlayer(players[i], cyan, 1.25);
+            };
+            row.onblur = row.onmouseleave = () => g.putImageData(base, 0, 0);
+          }
+        }
+      } catch (error) {
+        if (snapshot === commit) text("mapReport", error.message);
+      } finally {
+        if (snapshot === commit) $("mapPitch").disabled = false;
+      }
+    };
+
+    function resetCommit() {
+      $("mapPitch").hidden = $("mapOutput").hidden = true;
+      text("mapScale", "");
+      $("verdict").hidden = true;
+      delete $("state").dataset.locked;
+      $("seeBranch").hidden = true;
+      commit = null;
+      pauseTime = 0;
+      branchId++;
+      $("advance").hidden =
+        $("branchPanel").hidden =
+        $("lockedComparison").hidden =
+        $("receipt").hidden =
+        $("future").hidden =
+          true;
+      $("future").removeAttribute("src");
+      $("future").load();
+      if (receiptUrl) URL.revokeObjectURL(receiptUrl);
+      text(
+        "decision",
+        "Choose a horizon before playback. Lock a prediction to compare it with the recording.",
+      );
+      text("capture", "Lock next forecast");
+    }
+    async function control(action) {
+      const id = gateId;
+      const resp = await fetch("/live/control/" + id + "/" + action, {
+        method: "POST",
+        headers: localHeaders,
+        keepalive: true,
+      });
+      if (!resp.ok && id === gateId && action !== "stop")
+        throw Error("This pause is no longer active. Restart the recording.");
+    }
+    $("capture").onclick = async () => {
+      $("capture").disabled = true;
+      text(
+        "decision",
+        "Waiting for the next forecast. All misses remain in the live counts.",
+      );
+      try {
+        await control("lock");
+      } catch (e) {
+        text("decision", e.message);
+      }
+    };
+    $("advance").onclick = async () => {
+      const resume = !!commit?.result;
+      $("advance").disabled = true;
+      const elapsed = performance.now() - pauseTime;
+      if (first) {
+        first += elapsed;
+        last += elapsed;
+      }
+      pauseTime = 0;
+      if (resume) {
+        resetCommit();
+        $("capture").disabled = false;
+        draw();
+      } else {
+        text(
+          "decision",
+          "Replaying the recording to frame " + commit.info.due + "…",
+        );
+        text("state", "Revealing");
+      }
+      $("advance").hidden = true;
+      try {
+        await control(resume ? "resume" : "reveal");
+      } catch (e) {
+        text("decision", e.message);
+      }
+    };
+    function decision(r) {
+      if (!r.lock && !r.result) return;
+      pauseTime = performance.now();
+      $("capture").disabled = true;
+      $("advance").hidden = false;
+      $("advance").disabled = false;
+      if (r.lock) {
+        const info = JSON.parse(r.lock.payload);
+        commit = { info, origin: r };
+        $("mapPitch").hidden = !r.canMapPitch;
+        $("mapPitch").disabled = false;
+        receiptUrl = URL.createObjectURL(
+          new Blob([JSON.stringify(r.lock, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        $("receipt").href = receiptUrl;
+        $("receipt").hidden = false;
+        text("state", "Forecast locked");
+        $("state").dataset.locked = "";
+        text("advance", "Reveal recording");
+        text(
+          "decision",
+          (info.trigger === "auto" ? "Possible player contact. " : "") +
+            "Frame " +
+            info.frame +
+            " → " +
+            info.due +
+            " · " +
+            Math.round(info.ms) +
+            " ms ahead · Predicted at " +
+            info.variants.both.map(Math.round).join(", ") +
+            " px · SHA-256 " +
+            r.lock.sha256.slice(0, 12) +
+            " · Paused for up to 3 minutes.",
+        );
+      } else {
+        commit.result = r.result;
+        text("advance", "Continue");
+        text("state", "Recording · " + r.frame);
+        const d = r.result.drift;
+        $("verdict").hidden = false;
+        text(
+          "resultForecast",
+          d.both == null ? "Unresolved" : d.both.toFixed(1) + " px",
+        );
+        text(
+          "resultLinear",
+          d.linear == null ? "Unresolved" : d.linear.toFixed(1) + " px",
+        );
+        text(
+          "resultTime",
+          Math.round(commit.info.ms) + " ms · drift vs later detection",
+        );
+        text(
+          "decision",
+          d.both == null
+            ? "No ball detected at the target frame. Outcome unresolved."
+            : "Locked forecast " +
+                d.both.toFixed(1) +
+                " px from the later detection. Straight line " +
+                d.linear.toFixed(1) +
+                " px. " +
+                (r.result.warning || "The later detection can also be wrong."),
+        );
+        $("lockedComparison").hidden = false;
+        $("lockedComparison").innerHTML = table(
+          ["Forecast", "Locked position", "Drift"],
+          Object.entries(commit.info.variants).map(([key, p]) => [
+            modelNames[key] || key,
+            p.map(Math.round).join(", "),
+            d[key] == null ? dash : d[key].toFixed(1) + " px",
+          ]),
+        );
+        $("seeBranch").hidden = false;
+        showBranch();
+      }
+      draw();
+    }
+    const contactModels = ["impact", "studiohd", "studiofast", "realtime", "league", "rush"];
+    const autoModels = [
+      "unified",
+      "court",
+      "multi",
+      "fastmulti",
+      ...contactModels,
+    ];
+    const usesContact = () => contactModels.includes($("model").value);
+    let radii;
+    function configureZones() {
+      $("contactPanel").hidden = !usesContact();
+      $("zones").disabled = !radii || autoModels.includes($("model").value);
+      if ($("zones").disabled) $("zones").checked = false;
+      referenceZones();
+    }
+    $("model").onchange = () => {
+      configureZones();
+      draw();
+      details();
+    };
+    $("scenario").onchange = () => {
+      draw();
+      details();
+    };
+    function referenceZones() {
+      $("coverage").hidden = !$("zones").checked;
+      if (!radii || $("coverage").hidden) return;
+      const i = +$("hz").value,
+        q = radii[times[i]];
+      text(
+        "coverage",
+        "Training football · " +
+          [50, 80, 95]
+            .map((p) => p + "% within " + q["p" + p].toFixed(1) + " px")
+            .join(" · ") +
+          ". Based on " +
+          q.n +
+          " forecasts from " +
+          q.eligible +
+          " eligible starts using labeled history. These zones exclude detection error and do not estimate odds for this video.",
+      );
+    }
+    $("zones").onchange = () => {
+      referenceZones();
+      draw();
+    };
+    function drawZones(p, k) {
+      if (!radii || !$("zones").checked) return;
+      const q = radii[times[k]];
+      c.save();
+      for (const radius of [q.p95, q.p80, q.p50]) {
+        c.beginPath();
+        c.arc(...p, radius, 0, 2 * Math.PI);
+        c.fillStyle = "rgba(208,252,53,.12)";
+        c.fill();
+        c.lineWidth = 1.5;
+        c.strokeStyle = "rgba(208,252,53,.66)";
+        c.stroke();
+      }
+      c.restore();
+    }
+    function drawLock() {
+      if (!commit) return;
+      const p = commit.info.variants.both;
+      drawZones(p, times.indexOf(commit.info.horizon));
+      c.beginPath();
+      c.arc(...p, 32, 0, Math.PI * 2);
+      c.lineWidth = 3;
+      c.strokeStyle = lime;
+      c.stroke();
+      if (commit.result) {
+        dot(p, lime, 9);
+        dot(commit.info.variants.linear, "#ffb35c", 7);
+        if (latest.ball) {
+          line([p, latest.ball], "white", 3, true);
+          dot(latest.ball, cyan, 9);
+        }
+      }
+    }
+    function showBranch() {
+      const r = commit.origin;
+      const inside = ([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1;
+      commit.players = r.players
+        .map((p) => [p.x / 1280, (p.y + p.h / 2) / 720])
+        .filter(inside)
+        .slice(0, 32);
+      const options = commit.players.map(
+        (p, i) => new Option("Player " + (i + 1), String(i)),
+      );
+      $("angle").disabled = false;
+      $("player").replaceChildren(
+        ...(options.length ? options : [new Option("No player", "")]),
+      );
+      $("branchPanel").hidden = false;
+      for (const id of ["dx", "dy", "angle"]) $(id).value = "0";
+      for (const id of ["dx", "dy", "player"]) $(id).disabled = !options.length;
+      editBranch();
+    }
+    function editBranch() {
+      const a = +$("angle").value,
+        i = $("player").value === "" ? null : +$("player").value;
+      const offset = [+$("dx").value / 100, +$("dy").value / 100],
+        r = commit.origin;
+      const [x, y] = r.ball,
+        [vx, vy] = r.forecast.velocity;
+      const b = $("board").getContext("2d");
+      b.fillStyle = "#122a29";
+      b.fillRect(0, 0, 1280, 720);
+      b.strokeStyle = "#40615b";
+      b.lineWidth = 3;
+      b.strokeRect(18, 18, 1244, 684);
+      b.beginPath();
+      b.arc(640, 360, 112, 0, 2 * Math.PI);
+      b.moveTo(640, 18);
+      b.lineTo(640, 702);
+      b.stroke();
+      const circle = (x, y, color, size) => {
+        b.beginPath();
+        b.arc(x, y, size, 0, Math.PI * 2);
+        b.fillStyle = color;
+        b.fill();
+      };
+      let valid =
+        x >= 0 &&
+        x <= 1280 &&
+        y >= 0 &&
+        y <= 720 &&
+        Math.abs(vx) <= 12800 &&
+        Math.abs(vy) <= 7200;
+      commit.players.forEach(([px, py], j) => {
+        if (i === j) {
+          circle(px * 1280, py * 720, "#ffffff66", 13);
+          px += offset[0];
+          py += offset[1];
+          valid = valid && px >= 0 && px <= 1 && py >= 0 && py <= 1;
+        }
+        circle(px * 1280, py * 720, i === j ? lime : cyan, 17);
+        b.font = "bold 19px system-ui";
+        b.fillStyle = "#111";
+        b.textAlign = "center";
+        b.fillText(j + 1, px * 1280, py * 720 + 7);
+      });
+      for (const [rotation, col] of [
+        [0, "#ffb35c"],
+        [a, lime],
+      ]) {
+        b.save();
+        b.translate(x, y);
+        b.rotate(Math.atan2(vy, vx) + (rotation * Math.PI) / 180);
+        b.beginPath();
+        b.moveTo(0, 0);
+        b.lineTo(Math.min(360, Math.hypot(vx, vy) * 0.5), 0);
+        b.lineWidth = 7;
+        b.strokeStyle = col;
+        b.stroke();
+        b.restore();
+      }
+      circle(x, y, "white", 12);
+      text("angleValue", (a > 0 ? "+" : "") + a + "°");
+      $("generate").disabled =
+        !valid || (!a && !offset.some(Boolean)) || !!commit.busy;
+      if (!commit.busy)
+        text(
+          "branchStatus",
+          valid
+            ? "Uses Reactor credits. Only an anonymous formation and motion instructions are shared. This simulation is unscored."
+            : "Keep the movement inside the frame. Extreme or offscreen tracks cannot be simulated.",
+        );
+      return {
+        ball: [x / 1280, y / 720],
+        velocity: [vx / 1280, vy / 720],
+        players: commit.players,
+        angle: a,
+        player: i,
+        offset,
+      };
+    }
+    for (const id of ["angle", "dx", "dy", "player"])
+      $(id).oninput = () => {
+        if (!commit.busy) {
+          $("future").hidden = true;
+          editBranch();
+        }
+      };
+    $("generate").onclick = async () => {
+      const payload = editBranch(),
+        id = ++branchId,
+        trial = commit;
+      trial.busy = true;
+      $("generate").disabled = true;
+      $("future").hidden = true;
+      for (const key of ["dx", "dy", "angle", "player"]) $(key).disabled = true;
+      text("branchStatus", "Submitting anonymous formation…");
+      try {
+        let res = await fetch("/live/branch", {
+          method: "POST",
+          headers: { ...localHeaders, "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        let record = await res.json();
+        if (!res.ok) throw Error(record.error || "Unable to start FastPAN2.");
+        while (
+          id === branchId &&
+          ["queued", "running"].includes(record.status)
+        ) {
+          text(
+            "branchStatus",
+            "FastPAN2 · " + record.status + " · Keep this panel open.",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 2200));
+          if (id !== branchId) return;
+          res = await fetch("/live/branch/" + record.id, {
+            headers: localHeaders,
+            cache: "no-store",
+          });
+          record = await res.json();
+          if (!res.ok)
+            throw Error(record.error || "Unable to check the generation.");
+        }
+        if (id !== branchId) return;
+        if (record.status !== "ready")
+          throw Error(record.error || "Generation did not finish.");
+        $("future").src = record.video;
+        $("future").hidden = false;
+        text(
+          "branchStatus",
+          "FastPAN2 · " +
+            payload.angle +
+            "° · Generated simulation. Excluded from scoring.",
+        );
+      } catch (e) {
+        if (id === branchId) text("branchStatus", e.message);
+      } finally {
+        if (id === branchId) {
+          trial.busy = false;
+          $("angle").disabled = false;
+          for (const key of ["dx", "dy", "player"])
+            $(key).disabled = !trial.players.length;
+          $("generate").disabled = false;
+        }
+      }
+    };
+    window.addEventListener("pagehide", () => {
+      if (gateId) control("stop").catch(() => {});
+    });
+    function draw() {
+      if (!bitmap) return;
+      c.drawImage(bitmap, 0, 0, 1280, 720);
+      if (!latest) return;
+      const r = latest,
+        m = r.forecast,
+        k = +$("hz").value;
+      for (const p of r.players) {
+        const foot = [p.x, p.y + p.h / 2];
+        playerTrail(p.id);
+        if (p.pred)
+          line(
+            [foot, ...p.pred.slice(0, k + 1).map(([x, y]) => [x, y + p.h / 2])],
+            cyan,
+            2,
+          );
+        dot(foot, cyan, 4);
+      }
+      if (r.ball) {
+        if (m && !commit?.result) {
+          if (!commit) drawZones(m.pred[k], k);
+          const selected = usesContact() ? $("scenario").value : "all";
+          for (const [key, path] of Object.entries(m.paths)) {
+            if (key === "forecast" || (selected !== "all" && key !== selected))
+              continue;
+            line(
+              [r.ball, ...path.slice(0, k + 1)],
+              selected === "all" ? "#e6ff80bc" : "#fff",
+              selected === "all" ? 2 : 4,
+              true,
+            );
+            if (selected === "all")
+              arrow([r.ball, ...path.slice(0, k + 1)], "#e6ff80da");
+            else dot(path[k], "#fff", 6);
+          }
+          line([r.ball, m.variants.linear[k]], "#ffb35c", 3, true);
+          dot(m.variants.linear[k], "#ffb35c", 6);
+          line([r.ball, ...m.pred.slice(0, k + 1)], lime, 4);
+          dot(m.pred[k], lime, 7);
+        }
+        c.beginPath();
+        c.arc(...r.ball, 14, 0, Math.PI * 2);
+        c.strokeStyle = lime;
+        c.lineWidth = 3;
+        c.stroke();
+      }
+      drawLock();
+    }
+    function details() {
+      const r = latest,
+        m = r?.forecast,
+        k = +$("hz").value;
+      $("contactPanel").hidden = !usesContact();
+      if (!$("contactPanel").hidden) {
+        const path = m?.paths?.[$("scenario").value];
+        const spread = m?.spin_half_span_px?.[k];
+        text(
+          "hypothesis",
+          commit?.result
+            ? "Reality revealed. Resume to explore paths."
+            : !m
+              ? "Waiting for a ball track."
+              : $("scenario").value !== "all" && !path
+                ? "This scenario needs a tracked player."
+                : (path
+                    ? "White path at " +
+                      labels[k] +
+                      " · " +
+                      path[k].map(Math.round).join(", ") +
+                      " px. "
+                    : "White paths show possible outcomes. ") +
+                  (spread == null
+                    ? ""
+                    : "Simulated spin shifts the endpoint by up to " +
+                      Math.round(spread) +
+                      " px. ") +
+                  "Selecting a path leaves the scored forecast unchanged.",
+        );
+      }
+      $("pred").innerHTML = labels
+        .map(
+          (label, i) =>
+            '<tr class="' +
+            (k === i ? "selected" : "") +
+            '"><td>' +
+            label +
+            "</td><td>" +
+            (m ? m.pred[i].map(Math.round).join(", ") : dash) +
+            "</td><td>" +
+            (r?.residual[i] != null ? r.residual[i].toFixed(1) + " px" : dash) +
+            "</td></tr>",
+        )
+        .join("");
+      const a = historyRows.map((x) => x[k]),
+        max = Math.max(32, ...a.map((x) => x ?? 0));
+      trace.clearRect(0, 0, 900, 160);
+      trace.fillStyle = "#262b30";
+      for (let i = 0; i <= 4; i++) trace.fillRect(0, i * 39, 900, 1);
+      for (let i = 0; i < 8; i++) trace.fillRect(i * 128, 0, 1, 160);
+      const shade = trace.createLinearGradient(0, 0, 0, 160);
+      shade.addColorStop(0, "#39e7ff80");
+      shade.addColorStop(1, "#39e7ff08");
+      let start = null,
+        end = 0;
+      function finish() {
+        if (start === null) return;
+        trace.strokeStyle = cyan;
+        trace.lineWidth = 4;
+        trace.stroke();
+        trace.lineTo(end, 160);
+        trace.lineTo(start, 160);
+        trace.closePath();
+        trace.fillStyle = shade;
+        trace.fill();
+        start = null;
+      }
+      a.forEach((v, i) => {
+        if (v == null) {
+          finish();
+          return;
+        }
+        const x = (i * 895) / Math.max(1, a.length - 1),
+          y = 153 - (v * 145) / max;
+        if (start === null) {
+          trace.beginPath();
+          trace.moveTo(x, y);
+          start = x;
+        } else trace.lineTo(x, y);
+        end = x;
+      });
+      finish();
+      const lastDrift = a.at(-1);
+      if (lastDrift != null) {
+        trace.fillStyle = lime;
+        trace.beginPath();
+        trace.arc(end, 153 - (lastDrift * 145) / max, 7, 0, Math.PI * 2);
+        trace.fill();
+      }
+      text(
+        "range",
+        (lastDrift == null ? dash : lastDrift.toFixed(1) + " px") +
+          " @ " +
+          labels[k],
+      );
+      text(
+        "firstFrame",
+        "Frame " + Math.max(0, (r?.frame || 0) + 1 - a.length),
+      );
+    }
+    function update(r) {
+      playerTrails(r);
+      latest = r;
+      delete $("state").dataset.locked;
+      historyRows.push(r.residual);
+      if (historyRows.length > 120) historyRows.shift();
+      const m = r.forecast;
+      if (events[0]?.state !== r.state) {
+        events.unshift({ frame: r.frame, state: r.state });
+        events.length = Math.min(4, events.length);
+        if (r.state === "Interaction" || r.state === "Path revised") changes++;
+      }
+      $("events").innerHTML = events
+        .map(
+          (e) =>
+            "Frame " +
+            e.frame +
+            " &nbsp; · &nbsp; " +
+            (e.state === "Interaction"
+              ? "Possible contact or sudden turn"
+              : e.state),
+        )
+        .join("<br>");
+      text(
+        "state",
+        r.state === "Interaction" ? "Possible interaction" : r.state,
+      );
+      text("clock", "# " + r.frame.toLocaleString("en-US"));
+      const score =
+        m && !r.warning && !r.scene?.uncertain
+          ? Math.round(m.confidence * 100)
+          : null;
+      $("confidence").innerHTML =
+        (score === null ? dash : score) + "<small>/100</small>";
+      for (const [i, b] of [...document.querySelectorAll(".meter i")].entries())
+        b.classList.toggle("active", i < Math.round(((score || 0) * 9) / 100));
+      progress(r.frame);
+      text(
+        "signal",
+        r.source +
+          (r.scene?.uncertain ? " · Sport uncertain" : "") +
+          " · " +
+          (m
+            ? "Forecast stability"
+            : r.ball
+              ? "Collecting motion history"
+              : "No ball measurement"),
+      );
+      text(
+        "field",
+        r.field.visible_size_px
+          ? r.field.visible_size_px.join(" × ") + " px"
+          : dash,
+      );
+      text(
+        "velocity",
+        m ? Math.round(Math.hypot(...m.velocity)) + " px/s" : dash,
+      );
+      text(
+        "pan",
+        r.shift.map((x) => (Math.abs(x) < 0.05 ? 0 : x).toFixed(1)).join(", ") +
+          " px",
+      );
+      draw();
+      details();
+      if (m) count++;
+      const now = performance.now();
+      if (!first) first = now;
+      last = now;
+      delays.push(Math.max(0, performance.timeOrigin + now - r.start));
+      calc.push(r.ms);
+      if (r.warning) text("signal", r.warning);
+      const summary = [
+        last === first
+          ? dash
+          : (((delays.length - 1) * 1000) / (last - first)).toFixed(1) + " fps",
+        r.ms.toFixed(1) + " ms",
+        Math.round(delays.at(-1)) + " ms",
+        r.players.length,
+        count + "/" + delays.length,
+        changes,
+      ];
+      summary.forEach((v, i) => text("m" + i, v));
+    }
+    $("hz").onchange = () => {
+      referenceZones();
+      draw();
+      details();
+    };
+    function clearRun() {
+      referenceZones();
+      resetCommit();
+      latest = null;
+      historyRows = [];
+      trails.clear();
+      events = [];
+      count = 0;
+      first = 0;
+      last = 0;
+      delays = [];
+      calc = [];
+      changes = 0;
+      details();
+      readings.forEach((_, i) => text("m" + i, dash));
+      for (const id of [
+        "confidence",
+        "field",
+        "velocity",
+        "pan",
+        "clock",
+        "events",
+      ])
+        text(id, dash);
+      frameCount = 0;
+      progress();
+      document
+        .querySelectorAll(".meter i")
+        .forEach((b) => b.classList.remove("active"));
+      text("signal", "Waiting for a track");
+    }
+    function stop() {
+      if (gateId) control("stop").catch(() => {});
+      gateId = null;
+      $("mapPitch").hidden = true;
+      $("autoPause").disabled = false;
+      $("hz").disabled = false;
+      $("capture").disabled = true;
+      $("advance").hidden = true;
+      if (job) job.abort();
+      camera?.getTracks().forEach((t) => t.stop());
+      camera = null;
+      job = null;
+      $("go").disabled = false;
+      $("startAnalysis").hidden = false;
+      $("stop").disabled = true;
+      $("model").disabled = false;
+      $("speed").disabled = false;
+    }
+    function summary() {
+      return (
+        delays.length +
+        " frames · " +
+        (last === first
+          ? dash
+          : (((delays.length - 1) * 1000) / (last - first)).toFixed(1)) +
+        " FPS · Inference p95 " +
+        Math.round(percentile(calc, 0.95)) +
+        (mode === "camera"
+          ? " ms · Browser capture to canvas p50 / p95 "
+          : " ms · Decode start to canvas p50 / p95 ") +
+        Math.round(percentile(delays, 0.5)) +
+        " / " +
+        Math.round(percentile(delays, 0.95)) +
+        " ms."
+      );
+    }
+    async function webcam(token) {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 1280, height: 720, frameRate: 30 },
+        audio: false,
+      });
+      if (job !== token) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      camera = stream;
+      const v = document.createElement("video"),
+        a = document.createElement("canvas");
+      v.srcObject = stream;
+      v.muted = true;
+      v.playsInline = true;
+      await v.play();
+      a.width = 1280;
+      a.height = 720;
+      const ctx = a.getContext("2d"),
+        headers = { "X-Foresight": "local" };
+      rate = stream.getVideoTracks()[0].getSettings().frameRate || 30;
+      const res = await fetch(
+        "/live/camera?model=" + $("model").value + "&fps=" + rate,
+        {
+          method: "POST",
+          headers,
+          signal: token.signal,
+        },
+      );
+      if (!res.ok) throw Error("Camera session unavailable");
+      const path = "/live/camera/" + (await res.json()).id;
+      const track = stream.getVideoTracks()[0];
+      const reader =
+        typeof MediaStreamTrackProcessor !== "undefined"
+          ? new MediaStreamTrackProcessor({
+              track,
+              maxBufferSize: 1,
+            }).readable.getReader()
+          : null;
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        fetch(path + "?stop=1", {
+          method: "POST",
+          headers,
+          keepalive: true,
+        }).catch(() => {});
+        if (reader) reader.cancel().catch(() => {});
+      };
+      token.signal.addEventListener("abort", release, { once: true });
+      window.addEventListener("pagehide", release, { once: true });
+      let skipped = 0,
+        previous = null;
+      async function capture() {
+        let stamp,
+          start = performance.timeOrigin + performance.now();
+        if (reader) {
+          const { done, value } = await reader.read();
+          if (done) return;
+          try {
+            if (job !== token) return;
+            stamp = value.timestamp / 1000;
+            start = performance.timeOrigin + performance.now();
+            ctx.drawImage(value, 0, 0, a.width, a.height);
+          } finally {
+            value.close();
+          }
+        } else {
+          const tick = await new Promise((resolve) =>
+            v.requestVideoFrameCallback((_, meta) => resolve(meta)),
+          );
+          if (job !== token) return;
+          stamp = tick.mediaTime * 1000;
+          start = performance.timeOrigin + performance.now();
+          ctx.drawImage(v, 0, 0, a.width, a.height);
+        }
+        const [body, view] = await Promise.all([
+          new Promise((resolve) => a.toBlob(resolve, "image/jpeg", 0.87)),
+          createImageBitmap(a),
+        ]);
+        return { body, view, stamp, start };
+      }
+      let next = capture();
+      try {
+        while (job === token) {
+          const frame = await (next ?? capture());
+          if (!frame) return;
+          const { stamp, body, view, start } = frame;
+          if (job !== token) {
+            view.close();
+            return;
+          }
+          // Overlap encoding at normal speed. During overload, read the
+          // newest available camera frame after the preceding response.
+          next = (calc.at(-1) ?? 0) > 1000 / rate ? null : capture();
+          next?.catch(() => {});
+          const missed =
+            previous === null
+              ? 0
+              : Math.max(0, Math.round(((stamp - previous) * rate) / 1000) - 1);
+          previous = stamp;
+          skipped += missed;
+          const out = await fetch(path + "?skip=" + missed, {
+            method: "POST",
+            headers,
+            body,
+            signal: token.signal,
+          });
+          if (!out.ok) throw Error("Camera frame rejected");
+          const r = await out.json();
+          if (job !== token) {
+            view.close();
+            return;
+          }
+          bitmap?.close();
+          bitmap = view;
+          r.start = start;
+          update(r);
+          text(
+            "status",
+            "Camera · " +
+              skipped +
+              " estimated skips · timing assumes " +
+              rate.toFixed(1) +
+              " Hz. Skips reduce forecast reliability.",
+          );
+        }
+      } finally {
+        token.signal.removeEventListener("abort", release);
+        window.removeEventListener("pagehide", release);
+        release();
+        next?.then((frame) => frame?.view.close()).catch(() => {});
+      }
+    }
+    async function run() {
+      if ($("match").hidden) location.hash = "match";
+      stop();
+      clearRun();
+      const token = (job = new AbortController());
+      $("go").disabled = true;
+      $("startAnalysis").hidden = true;
+      $("stop").disabled = false;
+      $("model").disabled = true;
+      $("speed").disabled = true;
+      $("autoPause").disabled = true;
+      $("hz").disabled = mode !== "camera";
+      if (mode === "camera")
+        text(
+          "decision",
+          "Camera streams update continuously. Use a recording to lock and reveal.",
+        );
+      text("state", "Loading detectors…");
+      text("status", "Preparing local inference…");
+      try {
+        if (mode === "camera") {
+          await webcam(token);
+          return;
+        }
+        const data = new FormData();
+        if (file) data.append("video", file);
+        const res = await fetch(
+          "/live/run?model=" +
+            $("model").value +
+            "&sample=" +
+            encodeURIComponent($("example").value) +
+            "&pause=" +
+            ($("autoPause").checked ? "1" : "0") +
+            "&horizon=" +
+            $("hz").value +
+            "&rate=" +
+            ($("speed").checked ? "max" : "source"),
+          {
+            method: "POST",
+            headers: { "X-Foresight": "local" },
+            body: data,
+            signal: token.signal,
+          },
+        );
+        if (!res.ok)
+          throw Error(
+            res.status === 413
+              ? "Use a video under 180 MB."
+              : "Unable to start the stream.",
+          );
+        const reader = res.body
+          .pipeThrough(new TextDecoderStream())
+          .getReader();
+        let buf = "";
+        while (job === token) {
+          const chunk = await reader.read();
+          if (chunk.done) throw Error("Stream interrupted.");
+          buf += chunk.value;
+          const rows = buf.split("\n");
+          buf = rows.pop();
+          for (const line of rows) {
+            const r = JSON.parse(line);
+            if (r.error) throw Error(r.error);
+            if (job !== token) return;
+            if (r.fps) {
+              frameCount = r.total || 0;
+              gateId = r.gate;
+              $("capture").disabled = false;
+              text(
+                "decision",
+                $("autoPause").checked
+                  ? "Watching for a closing gap between the ball and a player. You can also lock manually."
+                  : "Lock the next available forecast to reveal the recording.",
+              );
+              rate = r.fps;
+              text(
+                "status",
+                (file
+                  ? file.name
+                  : $("example").selectedOptions[0].text +
+                    " · development sample") +
+                  " · " +
+                  rate.toFixed(2) +
+                  " FPS source. Drift uses the nearest frame.",
+              );
+              continue;
+            }
+            if (r.done) {
+              if (r.unresolved)
+                text(
+                  "decision",
+                  "The clip ended before the target frame. Outcome unresolved.",
+                );
+              if (r.untriggered)
+                text(
+                  "decision",
+                  "No qualifying forecast before the end. No result recorded.",
+                );
+              text("state", "Finished");
+              text("status", summary());
+              return;
+            }
+            const img = await createImageBitmap(
+              new Blob(
+                [
+                  Uint8Array.fromBase64
+                    ? Uint8Array.fromBase64(r.jpg)
+                    : Uint8Array.from(atob(r.jpg), (c) => c.charCodeAt(0)),
+                ],
+                { type: "image/jpeg" },
+              ),
+            );
+            await new Promise(requestAnimationFrame);
+            if (job !== token) {
+              img.close();
+              return;
+            }
+            bitmap?.close();
+            bitmap = img;
+            delete r.jpg;
+            update(r);
+            decision(r);
+          }
+        }
+      } catch (e) {
+        if (job === token) {
+          text("state", "Unavailable");
+          text("status", e.message);
+        }
+      } finally {
+        if (job === token) stop();
+      }
+    }
+    $("go").onclick = run;
+    $("startAnalysis").onclick = run;
+    $("stop").onclick = () => {
+      stop();
+      text("state", "Stopped");
+      delete $("state").dataset.locked;
+      text("status", summary());
+    };
+    $("file").onchange = (e) => {
+      if (e.target.files[0]) {
+        file = e.target.files[0];
+        mode = "file";
+        e.target.value = "";
+        run();
+      }
+    };
+    $("example").onchange = () => {
+      mode = "sample";
+      file = null;
+      run();
+    };
+    $("camera").onclick = () => {
+      mode = "camera";
+      run();
+    };
+    const sportNames = {
+      hoopsnext: "Basketball · known sport",
+      football: "Football",
+      cricket: "Cricket · tracker agreement",
+      indexed: "Cricket · dataset labels",
+      basketball: "Basketball",
+      tennis: "Tennis",
+      badminton: "Badminton",
+    };
+    const modelNames = {
+      linear: "Straight line",
+      physics: "Physics",
+      real: "Real only",
+      fastpan2: "+ FastPAN2",
+      pan2: "+ PAN 2 samples",
+      both: "Combined",
+    };
+    const table = (head, rows) =>
+      "<table><thead><tr>" +
+      head.map((h) => "<th>" + h + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows
+        .map(
+          (row) =>
+            "<tr>" +
+            row.map((cell) => "<td>" + cell + "</td>").join("") +
+            "</tr>",
+        )
+        .join("") +
+      "</tbody></table>";
+    async function specialist() {
+      const d = await (
+        await fetch("/live/specialist", { cache: "no-store" })
+      ).json();
+      const rows = Object.entries({
+        football: "Football alone",
+        auto: "Original automatic",
+        adaptive: "Auto + cricket",
+        cricket: "Cricket only",
+      }).map(([key, name]) => {
+        const v = d.scores[key].total;
+        return [
+          name,
+          (v.hit || 0) + " / " + v.labeled,
+          pct(v.hit, v.labeled),
+          v.wrong || 0,
+          v.missing || 0,
+        ];
+      });
+      if (d.broadcast) {
+        $("broadcastCheck").hidden = false;
+        const r = d.continuous;
+        $("broadcast").innerHTML =
+          '<p class="note">SoccerNet V3 · first view of each action. Each detection starts from scratch. A hit is within 32 pixels at 720p. Unlabeled outputs cannot be verified.</p>' +
+          table(
+            ["Detector", "Hits", "Rate", "Wrong", "Missed", "Unverified"],
+            Object.entries(d.broadcast).map(([k, v]) => [
+              k === "base" ? "Original" : "HD football",
+              v.hit32 + " / " + v.labeled,
+              pct(v.hit32, v.labeled),
+              v.wrong,
+              v.missing,
+              v.unlabeled_outputs,
+            ]),
+          ) +
+          (r
+            ? '<p class="note">Continuous replay on 39 previously scored sequences. Both detectors use the same trajectory predictor. A forecast must locate the ball at both ends.</p>' +
+              table(
+                ["Repeat check", "Original", "HD football"],
+                [
+                  ["Detection", "found", "visible"],
+                  ...[
+                    ["120 ms", 100],
+                    ["240 ms", 250],
+                    ["520 ms", 500],
+                    ["1 s", 1000],
+                    ["2 s", 2000],
+                  ].map(([n, h]) => [n, "both" + h, "n" + h]),
+                ].map(([n, k, m]) => [
+                  n,
+                  ...[r.before, r.after].map(
+                    (v) => (v[k] || 0) + " / " + v[m] + " · " + pct(v[k], v[m]),
+                  ),
+                ]),
+              )
+            : "");
+      }
+      if (d.joint)
+        $("jointResults").innerHTML =
+          '<h3>Football · six additional fixtures</h3><p class="note">Each image is a cold start. 204 action views, 162 with a labeled ball. These numbers isolate the football detector before sport selection or tracking.</p>' +
+          table(
+            [
+              "Detector",
+              "Within 32 px",
+              "Rate",
+              "Wrong",
+              "Missing",
+              "Unverified",
+            ],
+            Object.entries(d.joint).map(([k, v]) => [
+              k === "base" ? "HD football" : "Joint detector",
+              v.hit32 + " / " + v.labeled,
+              pct(v.hit32, v.labeled),
+              v.wrong,
+              v.missing,
+              v.unverified,
+            ]),
+          );
+      const checks = Object.entries(d.rechecks);
+      const newest = d.motion
+        ? '<h3>Cricket motion</h3><p class="note">A separate test of automatic detection. The 1,139 real images come from an excluded YouTube source group. One image was viewed during discovery. The synthetic deliveries are scored separately.</p>' +
+          table(
+            [
+              "Footage",
+              "Auto + cricket",
+              "Cricket motion",
+              "Wrong",
+              "Missed",
+              "Unverified",
+            ],
+            Object.entries({
+              stills: "Real stills",
+              synthetic: "Synthetic",
+            }).map(([k, label]) => {
+              const { auto_old: a, auto_new: b } = d.motion[k];
+              const total = (v) =>
+                v.hit + " / " + v.labeled + " · " + pct(v.hit, v.labeled);
+              return [
+                label,
+                total(a),
+                total(b),
+                b.wrong,
+                b.missing,
+                b.unverified,
+              ];
+            }),
+          ) +
+          '<p class="note">Unverified means the detector gave a location without a reference label. Real stills test detection only. They cannot establish tracking accuracy.</p>'
+        : "";
+      $("specialist").innerHTML =
+        newest +
+        "<h3>Earlier comparison</h3>" +
+        '<p class="note">Independent stills from <a href="https://universe.roboflow.com/cricket-ball-tracking-dataset/cricket-dataset-z2wkt/dataset/4">cricket-ball-tracking-dataset v4</a>, CC BY 4.0. A hit is within 32 pixels at 720p. Every image is a cold start.</p>' +
+        table(["Detector", "Hits", "Rate", "Wrong", "Missed"], rows) +
+        '<p class="note">Auto + cricket checks each frame for a cricket scene before selecting the detector. It scored ' +
+        Object.values(d.scores.adaptive.sources)
+          .map((r) => (r.hit || 0) + "/" + r.labeled)
+          .join(", ") +
+        " across the five source groups. The original frozen evaluation below uses the earlier detector.</p>" +
+        (checks.length
+          ? table(
+              ["Repeat check", "Original", "Auto + cricket"],
+              checks.map(([name, v]) => [
+                sportNames[name],
+                pct(v.before.found, v.before.visible),
+                pct(v.after.found, v.after.visible),
+              ]),
+            ) +
+            '<p class="note">Repeat checks reuse footage and do not count as new holdouts.</p>'
+          : "");
+    }
+    async function telemetry() {
+      const d = await (
+        await fetch("/live/telemetry", { cache: "no-store" })
+      ).json();
+      const section = $("telemetry");
+      radii = d.radii;
+      configureZones();
+      const people = d["people/report"]?.total;
+      const columns = ["120 ms", "240 ms", "520 ms", "1 s", "2 s"];
+      const summary = (name, source) => [
+        name,
+        ...times.map((h) => pct(people[source + h], people["n" + h])),
+      ];
+      const sustained = Object.entries(d.sustained || {});
+      const compact = sustained.filter(([, r]) => r.model === "rush");
+      if (compact.length) {
+        $("cameraScores").innerHTML = table(
+          ["Sport", "Canvas FPS", "Display FPS", "Skipped", "Median", "95th percentile", "Startup", "Forecast coverage"],
+          compact.map(([id,r]) => [
+            sportNames[id.split("-")[0]], r.processed.toFixed(2), r.callbackFps.toFixed(2),
+            r.sourceFrames-r.frames, r.p50.toFixed(1)+" ms", r.p95.toFixed(1)+" ms",
+            (r.startup_ms/1000).toFixed(2)+" s", r.tracked + " / " + r.frames
+          ]));
+        $("cameraStudy").hidden = false;
+        if (location.hash === "#cameraStudy") $("cameraStudy").scrollIntoView();
+      }
+      section.innerHTML =
+        (sustained.length
+          ? "<h3>30-second camera tests</h3>" +
+            table(
+              [
+                "Source · model",
+                "Frames",
+                "FPS",
+                "Median",
+                "95th percentile",
+                "Estimated skips",
+              ],
+              sustained.map(([k, r]) => [
+                k,
+                r.frames,
+                r.processed.toFixed(2),
+                r.p50.toFixed(1) + " ms",
+                r.p95.toFixed(1) + " ms",
+                r.name.match(/(\d+) estimated/)?.[1] || "—",
+              ]),
+            ) +
+            '<p class="note">Chrome reads looping footage at 30 Hz. Timing covers the browser capture read through canvas drawing. Physical sensor delay is outside the test.</p><h3>Earlier speed checks</h3>'
+          : "") +
+        table(
+          [
+            "Development sample",
+            "Frames",
+            "Replay FPS",
+            "Camera before",
+            "Camera now",
+            "Camera p95",
+          ],
+          (d.browser || []).map((row) => {
+            const name = row.name,
+              before = d["camera-before"]?.[name],
+              cam = d.camera?.[name];
+            return [
+              name,
+              row.count,
+              (((row.count - 1) * 1000) / row.elapsed).toFixed(1),
+              before?.processed.toFixed(1) || dash,
+              cam?.processed.toFixed(1) || dash,
+              cam ? cam.p95.toFixed(1) + " ms" : dash,
+            ];
+          }),
+        ) +
+        '<p class="note">Replay measures complete files with a 50 FPS cap. Camera checks use a 30 Hz file-backed Chrome capture device for 5.2 seconds per sport. Delay starts at the browser and ends at the canvas. These checks used the original frozen live model.</p>' +
+        (people
+          ? '<h2 class="section">Football player tracking</h2><p>' +
+            people.matched.toLocaleString() +
+            " of " +
+            people.labeled.toLocaleString() +
+            " labeled players and goalkeepers matched · " +
+            pct(people.matched, people.labeled) +
+            " recall · " +
+            pct(people.matched, people.predicted) +
+            " precision</p>" +
+            table(
+              ["Player center", ...columns],
+              [
+                summary("Straight line", "linear"),
+                summary("Motion model", "hit"),
+                ["Eligible", ...times.map((h) => people["n" + h])],
+              ],
+            ) +
+            '<p class="note">Two held-out matches. Each person box matches at most one labeled player with at least 50% intersection over union. Errors beyond 32 px and missed players count as misses. ' +
+            people.switch +
+            " identity changes across " +
+            people.consecutive +
+            " consecutive matches. Player paths use camera-adjusted motion, separate from the learned ball forecast.</p>"
+          : "");
+    }
+
+    function compareTraining(checks) {
+      const sport = $("benchSport"),
+        horizon = $("benchHorizon");
+      const keys = Object.keys(sportNames).filter((key) => checks[key]?.after);
+      if (!keys.length) return;
+      const previous = sport.value;
+      if ([...sport.options].map((o) => o.value).join() !== keys.join()) {
+        sport.replaceChildren(
+          ...keys.map((key) => new Option(sportNames[key], key)),
+        );
+        if (keys.includes(previous)) sport.value = previous;
+      }
+      if (!horizon.length)
+        horizon.replaceChildren(
+          ...times.map((ms, i) => new Option(labels[i], ms, false, ms === 500)),
+        );
+      function render() {
+        const data = checks[sport.value].after,
+          h = horizon.value,
+          n = data["n" + h] || 0;
+        const source =
+          sport.value === "cricket"
+            ? "Agreement with a tracker, not verified accuracy"
+            : "Hits within 32 px at 720p";
+        const timing =
+          sport.value === "football"
+            ? Math.round(h / 40) * 40 + " ms"
+            : sport.value === "cricket"
+              ? h + " ms target"
+              : Math.round(h * 0.03) + " frames at assumed 30 fps";
+        text(
+          "benchInfo",
+          source +
+            " · " +
+            timing +
+            " · " +
+            n.toLocaleString() +
+            " eligible pairs",
+        );
+        $("benchBars").innerHTML = Object.entries(modelNames)
+          .map(([k, label]) => {
+            const hits = data[k + h] || 0,
+              rate = pct(hits, n);
+            return (
+              '<div class="benchrow"><span>' +
+              label +
+              '</span><div><i style="width:' +
+              (n ? rate : "0") +
+              '"></i></div><strong>' +
+              rate +
+              "</strong><span>" +
+              hits.toLocaleString() +
+              " / " +
+              n.toLocaleString() +
+              "</span></div>"
+            );
+          })
+          .join("");
+      }
+      sport.onchange = horizon.onchange = render;
+      render();
+      $("trainingChart").hidden = false;
+    }
+    async function transferStudy() {
+      const res = await fetch("/live/transfer", {cache:"no-store"});
+      if (!res.ok) return;
+      const d = await res.json();
+      const score = (v,n) => n ? pct(v,n) + " · " + (v||0) + " / " + n : dash;
+      text("transferProtocol", "RacketVision · " + d.clips +
+        (d.batch === "pilot" ? " pilot clips" : " test clips") +
+        " · Compact model frozen before playback. Detection requires a visible label within 32 pixels at 720p.");
+      const options = [...$("transferSport").options];
+      $("transferDetection").innerHTML = table(
+        ["Sport", "Hit rate", "Error rate", "Wrong", "Missing", "Frames without visible labels"],
+        options.map(o => {
+          const r = d.sports[o.value].paired;
+          return [o.text, score(r.found,r.visible),pct((r.wrong||0)+(r.missing||0),r.visible),
+            r.wrong||0,r.missing||0,r.unlabeled||0];
+        }));
+      const refresh = () => {
+        const sport = d.sports[$("transferSport").value];
+        const mode = $("transferMode").value;
+        const r = sport[mode];
+        text("transferExplanation", (mode==="paired"
+          ? "Both frames must have labels. Both positions must be correct."
+          : "Only the later frame needs a label. The starting position is unchecked.") +
+          " Missing forecasts count as misses. Routes by frame: " +
+          Object.entries(sport.routes).map(([key,n])=>key+" "+n).join(" · "));
+        $("transferGrid").innerHTML = table(
+          ["Predictor","100 ms","250 ms","500 ms","1 s","2 s"],
+          Object.entries(modelNames).map(([key,name])=>[name,...[100,250,500,1000,2000].map(ms=>score(r[key+ms],r["n"+ms]))]));
+      };
+      $("transferMode").onchange = $("transferSport").onchange = refresh;
+      refresh();
+      $("transferStudy").hidden = false;
+      if (location.hash === "#transferStudy") $("transferStudy").scrollIntoView();
+    }
+    transferStudy();
+    async function basketStudy() {
+      const res = await fetch("/live/basketball-report",{cache:"no-store"});
+      if (!res.ok) return;
+      const d = await res.json();
+      $("basketScores").innerHTML = table(
+        ["Source", "Detector", "Hit rate", "Wrong", "Missing", "Median processing"],
+        [["orlando","Boston vs Orlando"],["other","Independent set"]].flatMap(([source,label]) =>
+          [["baseline","Existing"],["patch","HD patch"]].map(([key,name]) => {
+            const r = d[source+"_"+key];
+            return [label,name,pct(r.hits,r.visible)+" · "+r.hits+" / "+r.visible,
+              r.wrong||0,r.missing||0,r.ms_median_p95[0].toFixed(1)+" ms"];
+          })));
+      $("basketStudy").hidden = false;
+    }
+    basketStudy();
+    async function footballStudy() {
+      const res = await fetch("/live/football-report", {cache:"no-store"});
+      if (!res.ok) return;
+      const {baseline, winner} = await res.json();
+      const clips = Object.keys(baseline.clips);
+      const a = baseline.stats, b = winner.stats;
+      const improved = clips.filter(k => winner.clips[k].hit32 > baseline.clips[k].hit32);
+      const delta = (r,s) => (100 * (s.hit32/s.labeled - r.hit32/r.labeled)).toFixed(2);
+      text("footballDelta", b.labeled.toLocaleString() + " labeled frames · " +
+        improved.length + " of " + clips.length + " clips improved · Change of " +
+        delta(a,b) + " percentage points");
+      const hit = r => pct(r.hit32,r.labeled) + " · " + r.hit32 + " / " + r.labeled.toLocaleString();
+      $("footballComparison").innerHTML = table(
+        ["Detector","Hit rate","Error rate","Wrong","Missing","Mean time","95th percentile"],
+        [a,b].map((r,i) => [i ? "Joint scan" : "Staggered", hit(r),
+          pct(r.wrong+r.missing,r.labeled),r.wrong,r.missing,
+          r.mean_ms.toFixed(1)+" ms", r.p50p95[1].toFixed(1)+" ms"]));
+      $("footballClips").innerHTML = table(
+        ["Clip ID","Staggered","Joint scan","Change (points)"],
+        clips.map(k => [k,hit(baseline.clips[k]),hit(winner.clips[k]),
+          delta(baseline.clips[k],winner.clips[k])]));
+      $("footballStudy").hidden = false;
+      if (location.hash === "#footballStudy") $("footballStudy").scrollIntoView();
+    }
+    footballStudy();
+    async function tennisStudy() {
+      const response = await fetch("/live/tennis-report", {
+        cache: "no-store",
+      });
+      if (!response.ok) return;
+      const results = await response.json();
+      const raw = results.literal,
+        filtered = results.report;
+      const a = raw.after.detection,
+        b = filtered.after.detection;
+      const names = Object.keys(raw.clips).sort((x, y) =>
+        x.localeCompare(y, "en", { numeric: true }),
+      );
+      const count = (v, n) =>
+        pct(v, n) +
+        " · " +
+        (v || 0).toLocaleString() +
+        " / " +
+        n.toLocaleString();
+      const hit = (d) => count(d.found, d.visible);
+      const methodRows = [
+        ["Previous", raw.before.detection, filtered.before.detection],
+        ["Foresight HD", a, b],
+      ];
+      for (const [key, name] of [
+        ["tennis_reference", "YOLO11n · COCO"],
+        ["tennis_tracknet", "TrackNet"],
+      ]) {
+        if (raw[key] && filtered[key])
+          methodRows.push([name, raw[key], filtered[key]]);
+      }
+      text(
+        "tennisProtocol",
+        names.length +
+          " clips · " +
+          a.frames.toLocaleString() +
+          " frames · " +
+          a.unlabeled +
+          " without labels. " +
+          (a.visible - b.visible).toLocaleString() +
+          " positions fall within 32 px of the top right corner.",
+      );
+      $("tennisDetection").innerHTML = table(
+        [
+          "Detector",
+          "All labels",
+          "Outside corner",
+          "Wrong outside corner",
+          "Missing outside corner",
+        ],
+        methodRows.map(([name, r, f]) => [
+          name,
+          hit(r),
+          hit(f),
+          f.wrong || 0,
+          f.missing || 0,
+        ]),
+      );
+      $("tennisClips").innerHTML = table(
+        [
+          "Clip",
+          "Before · all",
+          "HD · all",
+          "Before · outside",
+          "HD · outside",
+        ],
+        names.map((name, i) => [
+          i + 1,
+          ...raw.clips[name].map(hit),
+          ...filtered.clips[name].map(hit),
+        ]),
+      );
+      function show() {
+        const selected = results[$("tennisPolicy").value];
+        const metrics = times.map((h) => selected.after.horizons[h]);
+        const rows = Object.entries(modelNames).map(([key, label]) => [
+          label,
+          ...metrics.map((m) => count(m.variants[key].hits, m.eligible)),
+        ]);
+        if (selected.tennis_kalman)
+          rows.splice(1, 0, [
+            "OpenCV Kalman",
+            ...times.map((h) =>
+              count(
+                selected.tennis_kalman["hits" + h],
+                selected.tennis_kalman["n" + h],
+              ),
+            ),
+          ]);
+        $("tennisForecast").innerHTML = table(["Predictor", ...labels], rows);
+      }
+      $("tennisPolicy").onchange = show;
+      show();
+      $("tennisStudy").hidden = false;
+      $("openStudy").hidden = false;
+      if (location.hash === "#tennisStudy") $("tennisStudy").scrollIntoView();
+    }
+    tennisStudy();
+    async function refreshUnified() {
+      const response = await fetch("/live/unified", { cache: "no-store" });
+      if (!response.ok) {
+        text("unifiedResults", "Waiting for the evaluation server.");
+        return;
+      }
+      const {
+        checks,
+        courts = {},
+        independent = {},
+        multi = {},
+      } = await response.json();
+      compareTraining(checks);
+      const methods = {
+        "joint:expanded": "Joint detector",
+        guarded: "Refined",
+        Stream: "Original",
+        Unified: "All sports",
+        Court: "Court detector",
+        legacy: "Previous specialist",
+        transfer: "New specialist",
+      };
+      const samples = Object.entries(independent).flatMap(([k, group]) =>
+        Object.entries(group).map(([key, d]) => {
+          const hits = d.found ?? d.hit32 ?? 0,
+            n = d.visible ?? d.labeled;
+          const marked =
+            '<span style="display:inline-block;width:80px;height:7px;background:#3a4045;border-radius:3px;overflow:hidden"><span style="background:var(--lime);display:block;height:7px;width:' +
+            pct(hits, n) +
+            '"></span></span> ' +
+            pct(hits, n);
+          return [
+            sportNames[k],
+            methods[key],
+            hits + " / " + n,
+            marked,
+            d.wrong || 0,
+            d.missing || 0,
+            d.unverified || 0,
+            d.n500 ? (d.both500 || 0) + " / " + d.n500 : dash,
+          ];
+        }),
+      );
+      $("externalTable").innerHTML = table(
+        [
+          "Sport",
+          "Model",
+          "Hits",
+          "Rate",
+          "Wrong",
+          "Missed",
+          "Unverified",
+          "500 ms hits",
+        ],
+        samples,
+      );
+      const rows = Object.entries(checks);
+      $("unifiedResults").innerHTML =
+        '<h3>Same model across sports</h3><p class="note">The experimental model uses image content to select a detector. These are repeat checks on the original evaluation windows. Cricket tracker agreement is a comparison to another detector. It cannot measure accuracy.</p>' +
+        (rows.length
+          ? table(
+              [
+                "Source",
+                "Original",
+                "Experimental",
+                "Wrong",
+                "Missed",
+                "Half-second hits",
+                "2 s hits",
+              ],
+              rows.map(([k, { before: a, after: b }]) => [
+                sportNames[k],
+                pct(a.found, a.visible),
+                pct(b.found, b.visible),
+                b.wrong || 0,
+                b.missing || 0,
+                pct(b.both500, b.n500),
+                pct(b.both2000, b.n2000),
+              ]),
+            )
+          : '<p class="note">Predictions pending</p>');
+      if (Object.keys(multi).length) {
+        const labels = {
+          ...sportNames,
+          tennisfresh: "Tennis · 2026",
+          hoopsfresh: "Basketball · LaSOT",
+        };
+        const rows = Object.entries(multi).map(([k, { after: d, routes }]) => [
+          labels[k],
+          (d.found || 0) +
+            " / " +
+            d.visible +
+            " · " +
+            pct(d.found || 0, d.visible),
+          d.wrong || 0,
+          d.missing || 0,
+          d.unverified || 0,
+          ...["physics", "both"].map((method) =>
+            d.n500 ? (d[method + "500"] || 0) + " / " + d.n500 : dash,
+          ),
+          Object.entries(routes)
+            .map(([label, count]) => label + " " + count)
+            .join(" · "),
+        ]);
+        $("unifiedResults").innerHTML =
+          '<h3>Automatic selection · four detectors</h3><p class="note">The image selects the detector. Previously scored clips are repeat tests. Badminton tests transfer to an untrained sport. The selector must choose one of four known sports. Both 500 ms columns count missed forecasts as failures.</p>' +
+          table(
+            [
+              "Video",
+              "Within 32 px",
+              "Wrong",
+              "Missed",
+              "Unverified",
+              "Physics 500 ms",
+              "Combined 500 ms",
+              "Detector frames",
+            ],
+            rows,
+          ) +
+          $("unifiedResults").innerHTML;
+      }
+      if (Object.keys(courts).length) {
+        const report = Object.entries(courts).map(
+          ([sport, { before: a, after: b }]) => [
+            sport === "tennisfresh" ? "Tennis · 2026 games" : sportNames[sport],
+            pct(a.found, a.visible),
+            (b.found || 0) +
+              " / " +
+              b.visible +
+              " · " +
+              pct(b.found, b.visible),
+            b.wrong || 0,
+            b.missing || 0,
+            (b.both100 || 0) + " / " + (b.n100 || 0),
+            (b.both500 || 0) + " / " + (b.n500 || 0),
+          ],
+        );
+        $("unifiedResults").innerHTML +=
+          '<h3>Four-sport classifier and court detector</h3><p class="note">This version uses three frames to detect small tennis balls. TrackNet checks reuse scored segments. The 2026 games are a separate test with sparse labels. Unlabeled starts cannot establish accuracy. Time steps use the nearest recorded frame or the nominal TrackNet rate.</p>' +
+          table(
+            [
+              "Source",
+              "Original",
+              "New detector",
+              "Wrong",
+              "Missed",
+              "100 ms hits",
+              "500 ms hits",
+            ],
+            report,
+          );
+      }
+    }
+    async function audit() {
+      refreshUnified();
+      const d = await (
+        await fetch("/live/report", { cache: "no-store" })
+      ).json();
+      const rows = Object.entries(d.sports);
+      const pending = d.pending.map((k) => sportNames[k]).join(", ");
+      if (!rows.length) {
+        text("results", "Evaluation in progress · " + pending);
+        return;
+      }
+      const prev = $("sportReview")?.value;
+      $("results").innerHTML =
+        table(
+          [
+            "Source",
+            "Found",
+            "Within 8 px",
+            "Within 32 px",
+            "Wrong",
+            "Missed",
+            "Unlabeled",
+          ],
+          rows.map(([s, v]) => [
+            sportNames[s],
+            (v.found || 0) + " / " + v.visible,
+            pct(v.within8, v.visible),
+            pct(v.found, v.visible),
+            v.wrong || 0,
+            v.missing || 0,
+            v.unlabeled || 0,
+          ]),
+        ) +
+        '<p class="note">Distances use 720p pixels. Cricket tracker agreement compares two detectors. It cannot establish accuracy. Unlabeled frames stay outside the hit rate.</p><div class="row section"><h2>Forecast comparison</h2><select id="sportReview" aria-label="Compare sport">' +
+        rows
+          .map(
+            ([s]) => '<option value="' + s + '">' + sportNames[s] + "</option>",
+          )
+          .join("") +
+        '</select></div><div id="compare"></div>' +
+        '<p class="note">Both start and endpoint must be within 32 px. Missing predictions count as misses. Each training variant uses real data plus the named source. PAN 2 uses published examples. FastPAN2 uses cached generations.</p>' +
+        (pending ? '<p class="note">Pending · ' + pending + "</p>" : "");
+      const sel = $("sportReview");
+      const requested = new URLSearchParams(location.search).get("sport");
+      if (d.sports[prev]) sel.value = prev;
+      else if (d.sports[requested]) sel.value = requested;
+      function compare() {
+        const sport = sel.value,
+          v = d.sports[sport],
+          nominal = !["football", "cricket"].includes(sport);
+        const columns = nominal
+          ? ["3 frames", "8 frames", "15 frames", "30 frames", "60 frames"]
+          : sport === "football"
+            ? ["120 ms", "240 ms", "520 ms", "1 s", "2 s"]
+            : labels;
+        const note = {
+          football:
+            "Two held-out SoccerNet games. Previous detector on the same frames found " +
+            (v.before || 0) +
+            " / " +
+            v.visible +
+            ". The nearest recorded frame is shown for each horizon.",
+          cricket:
+            "All 15 deliveries. Reference positions come from another tracker. Timing follows recorded timestamps. Forecasting uses average FPS.",
+          indexed:
+            "<a href='https://universe.roboflow.com/cricket-rodct/cricket-oqrza/dataset/1'>Roboflow cricket-oqrza v1</a> by cricket-rodct, CC BY 4.0. Frame IDs grouped into consecutive runs. Original match identities and frame rate unknown.",
+          basketball: "Unused segments from five previously sampled videos.",
+          tennis: "New segments from three previously sampled games.",
+          badminton: "Transfer test on one previously unseen sport.",
+        }[sport];
+        $("compare").innerHTML =
+          table(
+            ["Training", ...columns],
+            [
+              ...Object.entries(modelNames).map(([key, name]) => [
+                name,
+                ...times.map((h) => pct(v[key + h], v["n" + h])),
+              ]),
+              ["Eligible", ...times.map((h) => v["n" + h] || 0)],
+              ["No forecast", ...times.map((h) => v["abstain" + h] || 0)],
+            ],
+          ) +
+          '<p class="note">' +
+          note +
+          (nominal
+            ? " 30 Hz assumed for training-time horizon conversion."
+            : "") +
+          " " +
+          (v.unverified || 0) +
+          ' outputs without reference labels.</p><a href="/live/selection?sport=' +
+          sport +
+          '">Sample plan</a> · <a href="/live/scores?sport=' +
+          sport +
+          '">Per-sequence scores</a> · <a href="/live/predictions?sport=' +
+          sport +
+          '" download>Forecasts</a> · <a href="/live/freeze">Model hashes</a>';
+      }
+      sel.onchange = compare;
+      compare();
+    }
+    details();
+    audit();
+    setInterval(audit, 30000);
+    telemetry();
+    specialist();
+    async function loadSample() {
+      const { samples } = await (await fetch("/live/samples")).json();
+      const codes = samples
+        .filter((name) => name.startsWith("cricket-"))
+        .sort((a, b) => Number(a.split("-")[1]) - Number(b.split("-")[1]));
+      for (const key of codes)
+        $("example").add(
+          new Option("Cricket · delivery " + key.split("-")[1], key),
+        );
+      const query = new URLSearchParams(location.search).get("sport");
+      const selected = new URLSearchParams(location.search).get("model");
+      if ([...$("model").options].some((option) => option.value === selected))
+        $("model").value = selected;
+      configureZones();
+      if (selected === "broadcast") $("broadcastCheck").open = true;
+      if (autoModels.includes(selected)) $("unifiedCheck").open = true;
+      if (query?.startsWith("cricket")) $("cricketCheck").open = true;
+      if (query === "cricket" && codes.length)
+        $("example").value = codes[Math.floor(Math.random() * codes.length)];
+      else if (samples.includes(query)) $("example").value = query;
+      const name = $("example").selectedOptions[0].text;
+      await fetch(
+        "/live/still?sample=" + encodeURIComponent($("example").value),
+      )
+        .then((x) => x.blob())
+        .then((b) => createImageBitmap(b))
+        .then((img) => {
+          if (!job && !latest) {
+            bitmap = img;
+            draw();
+            text("state", "Development sample");
+            text(
+              "status",
+              "Start " + name + " or upload a match up to 180 MB.",
+            );
+          } else img.close();
+        });
+    }
+    if (new URLSearchParams(location.search).get("pause") === "1")
+      $("autoPause").checked = true;
+    const replay = $("realPlay"),
+      sim = $("modelPlay"),
+      playPair = $("playPair");
+    let pairStart = 0,
+      pairId = 0,
+      pairLoop = 0,
+      pairLength = 5,
+      playingPair = false;
+    const ways = [...document.querySelectorAll("[data-way]")];
+    function pausePair() {
+      cancelAnimationFrame(pairLoop);
+      replay.pause();
+      sim.pause();
+      playingPair = false;
+      playPair.textContent = "Play both";
+    }
+    function syncPair() {
+      const position = Math.max(0, Math.min(pairLength, sim.currentTime));
+      $("pairProgress").value = position;
+      text(
+        "pairTime",
+        position.toFixed(1) + " / " + pairLength.toFixed(1) + " s",
+      );
+      if (position >= pairLength || sim.ended || replay.ended) {
+        pausePair();
+        playPair.textContent = "Replay both";
+        return;
+      }
+      if (
+        Math.abs(replay.currentTime - pairStart - position) > 0.15 &&
+        !replay.seeking
+      )
+        replay.currentTime = pairStart + position;
+      if (playingPair) pairLoop = requestAnimationFrame(syncPair);
+    }
+    async function playVideos() {
+      try {
+        if (playingPair) {
+          pausePair();
+          return;
+        }
+        if (sim.ended || sim.currentTime >= pairLength) {
+          sim.currentTime = 0;
+          replay.currentTime = pairStart;
+        }
+        const id = pairId;
+        await Promise.all([sim.play(), replay.play()]);
+        if (id !== pairId) return;
+        playingPair = true;
+        playPair.textContent = "Pause";
+        syncPair();
+      } catch (e) {
+        if (e.name !== "AbortError") {
+          pausePair();
+          text(
+            "pairNote",
+            "Playback unavailable. Try opening the detailed replay.",
+          );
+        }
+      }
+    }
+    async function choosePlay(button, autoplay) {
+      const id = ++pairId;
+      pausePair();
+      playPair.disabled = true;
+      for (const b of ways)
+        b.setAttribute("aria-pressed", String(b === button));
+      const key = button.dataset.way;
+      const label = button.lastElementChild.firstChild.textContent.trim();
+      $("modelCaption").replaceChildren(
+        "FastPAN2",
+        Object.assign(document.createElement("span"), { textContent: label }),
+      );
+      text(
+        "pairNote",
+        key === "wide"
+          ? "The prompt asked for a pass to the right. The simulated ball travels left. This failure is kept for review."
+          : "The instructions describe the requested moves. Generated outcomes are excluded from accuracy scores.",
+      );
+      try {
+        const resp = await fetch("/football/media/event");
+        if (!resp.ok) throw Error();
+        const event = await resp.json();
+        if (id !== pairId) return;
+        pairStart = event.frame / event.fps;
+        text(
+          "offsetLabel",
+          "Frame " +
+            event.frame +
+            " · " +
+            pairStart.toFixed(2) +
+            " s into the clip",
+        );
+        function prepare(video, url, start) {
+          return new Promise((ok, fail) => {
+            video.preload = "auto";
+            video.onloadedmetadata = () => {
+              if (start) {
+                video.onseeked = ok;
+                video.currentTime = start;
+              } else ok();
+            };
+            video.onerror = fail;
+            video.src = url;
+            video.load();
+          });
+        }
+        await Promise.all([
+          prepare(replay, "/football/media/match", pairStart),
+          prepare(sim, "/football/media/" + key, 0),
+        ]);
+        if (id !== pairId) return;
+        pairLength = Math.min(5, sim.duration, replay.duration - pairStart);
+        $("pairProgress").max = pairLength;
+        playPair.disabled = false;
+        syncPair();
+        if (autoplay) await playVideos();
+      } catch (e) {
+        if (id === pairId)
+          text(
+            "pairNote",
+            "Could not load the recording. Open the detailed replay to check the source.",
+          );
+      }
+    }
+    playPair.onclick = playVideos;
+    for (const b of ways) b.onclick = () => choosePlay(b, true);
+    function route() {
+      const second = location.hash === "#secondChance";
+      $("match").hidden = second;
+      $("secondChance").hidden = !second;
+      const current = second
+        ? "#secondChance"
+        : ["#externalCheck", "#tennisStudy", "#footballStudy", "#transferStudy", "#cameraStudy"].includes(location.hash)
+          ? "#externalCheck"
+          : "#match";
+      for (const tab of document.querySelectorAll(".tabs a")) {
+        if (tab.hash === current) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
+      }
+      if (second) {
+        if (job && !commit) stop();
+        choosePlay(
+          ways.find((b) => b.getAttribute("aria-pressed") === "true"),
+          false,
+        );
+      } else {
+        ++pairId;
+        pausePair();
+      }
+      if (current === "#externalCheck")
+        $(location.hash.slice(1)).scrollIntoView();
+      else if (location.hash === "#match" || second) window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", route);
+    route();
+    loadSample().then(() => {
+      if (
+        !$("match").hidden &&
+        new URLSearchParams(location.search).get("studio") === "1" &&
+        !job &&
+        !latest
+      )
+        run();
+    });
+  </script>
+</html>

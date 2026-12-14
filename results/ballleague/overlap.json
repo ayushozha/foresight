@@ -1,0 +1,16 @@
+{
+ "legacy": {
+  "images": 5365,
+  "exact_overlap": 0,
+  "phash_distance_at_most_six": 0,
+  "also_above_ncc_0.90": 0,
+  "min_phash_distance": 10
+ },
+ "club": {
+  "images": 607,
+  "exact_overlap": 0,
+  "phash_distance_at_most_six": 0,
+  "also_above_ncc_0.90": 0,
+  "min_phash_distance": 14
+ }
+}

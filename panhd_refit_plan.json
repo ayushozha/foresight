@@ -1,0 +1,47 @@
+{
+  "created": 1797202958.212288,
+  "seed": 123,
+  "horizons_ms": [
+    100,
+    250,
+    500,
+    1000,
+    2000
+  ],
+  "coefficient_weight": 0.2,
+  "real_game": 4,
+  "fast_keys": [
+    "sport2",
+    "sport3",
+    "sport4",
+    "sport5",
+    "sport6",
+    "sport7",
+    "sport8",
+    "sport22",
+    "sport23",
+    "sport38"
+  ],
+  "sha256": {
+    "motionhd.py": "27f30df8d200b3857549defbc13ad6a755d4127695e33e69fc28826eb841be39",
+    "motionhd_fit.py": "f66f344ae57080251dd964879a28ce6c63f739664461e2c4ad2af8135ff2600e",
+    "motionhd_data.py": "17bb15741d68954d554e426cbfcce4e31c5f8dbdfd7702ddf9bb920f52cfef5a",
+    "panhd.py": "5d21ab4524ce246298e079a2317994722b4c6a9100e06f96388964bd060973e1",
+    "panhd_download.py": "c17e66022ab44ea7cdd6acd3bf75776953d906db1175988152c42c2d5960c0d1",
+    "panhd_export.py": "35661be824deb12053b386de00d572f1e60a6db5c629b2e90a5b0fe8f9851c8c",
+    "panhd_local.py": "c1c0552cf59f51bc31dabbbe02766b438ede183097e37fab720db970332f7b8d",
+    "results/panhd/manifest.json": "c35c87d80c6c602bfc4a3332f4ecf42aebb958366bd83b0a9611195e169a7a6b",
+    "results/panhd/fast_audit.json": "6c49221f936c5a03b8d28230d2a73c2b0f45499d5c4c9e975fa61b44214e85fe",
+    "results/motionhd/sources.json": "ea4cec0c087441da46d53078e1e50878628004968ae9e60294b62426d8255177",
+    "results/horizon/sport2/result.json": "bbf13b8c02b0ca1c8c90e227542b53bc42a7cd2dc9a381cac8eca46ce445f659",
+    "results/horizon/sport3/result.json": "ec85e51a90b68edb73e443931ebe956ec61446cf308e81abc04fb47b19d50041",
+    "results/horizon/sport4/result.json": "a2c2cdf737afbe5d21d67ac15ee9ec9faf31779175ca6069f40824b6f4fda425",
+    "results/horizon/sport5/result.json": "e88e752e64a8ec64336fca7e64b04342a502fedb729ea3b8605171647b0db4cd",
+    "results/horizon/sport6/result.json": "cb40512947dc58192c140273f6828a540531ed45e0c6d077d8589619d7b226ed",
+    "results/horizon/sport7/result.json": "85a76c515648c779f01d7e125e68b233c77ec726adf873d8e3ff3e6161def6c3",
+    "results/horizon/sport8/result.json": "b3bac5aceecae35b17824105da64c8cb9f02a22c49cb248239aca6a6b796d06c",
+    "results/horizon/sport22/result.json": "acd0b2f5c2a863e4ba4b0fa3b1c2b163978bbcd75e988a53b853c0db8d9d5994",
+    "results/horizon/sport23/result.json": "e7460a6bb4b1664683c1ff1d3e0b8f1df74e5ce018517697b74495c7cefeb3fe",
+    "results/horizon/sport38/result.json": "9d7ae184221df8e589ef780a1fa758dc0d6fb36ee180c2228765facf60fa3d84"
+  }
+}
