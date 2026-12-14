@@ -1,0 +1,159 @@
+WEBVTT
+
+00:10.200 --> 00:11.759
+Every game has a replay.
+
+00:15.000 --> 00:16.525
+And it's easy, watching it back,
+
+00:16.525 --> 00:18.558
+to see the pass he should have made.
+
+00:21.800 --> 00:23.391
+But stop the game here.
+
+00:23.391 --> 00:25.299
+Before his boot touches the ball.
+
+00:25.299 --> 00:26.572
+What do you see?
+
+00:30.000 --> 00:31.013
+This is Foresight.
+
+00:35.200 --> 00:37.335
+Look at the player on the ball.
+
+00:37.335 --> 00:39.166
+Now watch the defender closing in.
+
+00:41.000 --> 00:44.069
+As the camera moves,
+we follow the players and the ball,
+
+00:44.069 --> 00:46.859
+and measure how quickly the
+gap between them is closing.
+
+00:50.700 --> 00:53.211
+A touch, a bounce, a change of direction.
+
+00:53.211 --> 00:55.407
+Each can send the ball somewhere else.
+
+00:57.700 --> 00:59.138
+Training happens before kick-off.
+
+00:59.138 --> 01:01.656
+We use real footage, and simulated plays
+
+01:01.656 --> 01:04.173
+from FastPAN2 and PAN 2.
+
+01:05.500 --> 01:07.177
+Let's try it on a match.
+
+01:07.177 --> 01:10.532
+I’ll open the clip, and let Foresight
+find the first possible contact.
+
+01:13.400 --> 01:15.886
+Blue follows the players.
+Green is our forecast.
+
+01:15.886 --> 01:20.546
+Orange shows where the ball would go
+if it kept moving in a straight line.
+
+01:25.100 --> 01:27.891
+There. We've locked the
+next thirteen frames.
+
+01:27.891 --> 01:30.682
+Just over half a second. Let's see.
+
+01:31.400 --> 01:33.937
+Twelve and a half pixels
+from the next detection.
+
+01:33.937 --> 01:36.473
+The straight line missed
+by eighteen and a half.
+
+01:39.350 --> 01:40.597
+Watch the red spike.
+
+01:40.597 --> 01:42.779
+The tracker jumps to the wrong spot.
+
+01:42.779 --> 01:44.338
+Our forecast changes with it.
+
+01:45.600 --> 01:46.474
+Now it's back.
+
+01:46.474 --> 01:48.514
+As a coach, I'd rewind right here.
+
+01:48.514 --> 01:51.137
+Could we have played that
+pass a touch earlier?
+
+01:53.200 --> 01:54.265
+Change the angle.
+
+01:54.265 --> 01:58.525
+Now, in a separate drill,
+watch the world model, FastPAN2,
+
+01:58.525 --> 02:01.365
+play out three alternatives
+from the same formation.
+
+02:04.120 --> 02:07.503
+Basketball. Watch the blue
+lines as the defenders move.
+
+02:08.810 --> 02:11.797
+Tennis. See how the forecast
+turns with the return?
+
+02:13.480 --> 02:17.065
+Cricket. The marker sticks.
+That's a tracking error.
+
+02:18.400 --> 02:21.698
+Here's a miss. We asked
+for a pass to the right.
+
+02:21.698 --> 02:23.196
+The simulation sent it left.
+
+02:25.200 --> 02:28.770
+On ten tennis clips, we checked
+the next tenth of a second.
+
+02:28.770 --> 02:32.043
+We beat a Kalman filter.
+A simple straight line beat us.
+
+02:34.600 --> 02:36.889
+That's why we put every
+model on the same clock.
+
+02:40.000 --> 02:41.688
+Sport gives us something rare.
+
+02:41.688 --> 02:44.388
+A chance to predict a moment, play it
+
+02:44.388 --> 02:47.089
+back, and learn exactly
+where we went wrong.
+
+02:49.300 --> 02:52.144
+What if we could do that for
+the decisions we make out here?
+
+02:55.300 --> 02:56.412
+Before we make them.
